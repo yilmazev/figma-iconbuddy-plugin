@@ -2,7 +2,7 @@ import type { Collection } from "../types/icon"
 import { compileSearchQuery, scoreSearchMatch, textMatchesSearch } from "./searchText"
 
 export type LibrarySort = "recommended" | "az" | "za"
-export type LibraryBrowseView = "default" | "favorites" | "hidden"
+export type LibraryBrowseView = "default" | "favorites" | "hidden" | "downloaded"
 export type GlobalSearchMode = "icons" | "libraries"
 
 export function buildRecommendedOrderMap(collections: Collection[]): Map<string, number> {
@@ -32,18 +32,36 @@ export function partitionLibraryBrowse(options: {
   collections: Collection[]
   favoriteKeys: string[]
   hiddenKeys: string[]
+  downloadedKeys: string[]
   browseView: LibraryBrowseView
   sort: LibrarySort
   recommendedOrderMap: Map<string, number>
-}): { favorites: Collection[]; libraries: Collection[]; singleTitle?: string } {
-  const { collections, favoriteKeys, hiddenKeys, browseView, sort, recommendedOrderMap } = options
+}): { favorites: Collection[]; downloaded: Collection[]; libraries: Collection[]; singleTitle?: string } {
+  const { collections, favoriteKeys, hiddenKeys, downloadedKeys, browseView, sort, recommendedOrderMap } =
+    options
   const favoriteSet = new Set(favoriteKeys)
   const hiddenSet = new Set(hiddenKeys)
+  const downloadedSet = new Set(downloadedKeys)
+
+  if (browseView === "downloaded") {
+    const items = collections
+      .filter((c) => downloadedSet.has(c.key))
+      .sort(
+        (a, b) => downloadedKeys.indexOf(a.key) - downloadedKeys.indexOf(b.key)
+      )
+    return {
+      favorites: items,
+      downloaded: [],
+      libraries: [],
+      singleTitle: "Downloaded"
+    }
+  }
 
   if (browseView === "favorites") {
     const items = collections.filter((c) => favoriteSet.has(c.key))
     return {
       favorites: sortCollections(items, sort, recommendedOrderMap),
+      downloaded: [],
       libraries: [],
       singleTitle: "My favorites"
     }
@@ -53,6 +71,7 @@ export function partitionLibraryBrowse(options: {
     const items = collections.filter((c) => hiddenSet.has(c.key))
     return {
       favorites: sortCollections(items, sort, recommendedOrderMap),
+      downloaded: [],
       libraries: [],
       singleTitle: "Hidden libraries"
     }
@@ -60,20 +79,27 @@ export function partitionLibraryBrowse(options: {
 
   const visible = collections.filter((c) => !hiddenSet.has(c.key))
   const fav = visible.filter((c) => favoriteSet.has(c.key))
-  const rest = visible.filter((c) => !favoriteSet.has(c.key))
+  const downloaded = visible
+    .filter((c) => downloadedSet.has(c.key))
+    .sort(
+      (a, b) => downloadedKeys.indexOf(a.key) - downloadedKeys.indexOf(b.key)
+    )
+  const rest = visible.filter((c) => !favoriteSet.has(c.key) && !downloadedSet.has(c.key))
 
   return {
     favorites: sortCollections(fav, sort, recommendedOrderMap),
+    downloaded,
     libraries: sortCollections(rest, sort, recommendedOrderMap)
   }
 }
 
-export function searchLibraries (
+export function searchLibraries(
   collections: Collection[],
   query: string,
   options: {
     hiddenKeys: string[]
     favoriteKeys: string[]
+    downloadedKeys: string[]
     browseView: LibraryBrowseView
   }
 ): Collection[] {
@@ -82,12 +108,15 @@ export function searchLibraries (
 
   const hiddenSet = new Set(options.hiddenKeys)
   const favoriteSet = new Set(options.favoriteKeys)
+  const downloadedSet = new Set(options.downloadedKeys)
 
   let pool = collections
   if (options.browseView === "favorites") {
     pool = pool.filter((c) => favoriteSet.has(c.key))
   } else if (options.browseView === "hidden") {
     pool = pool.filter((c) => hiddenSet.has(c.key))
+  } else if (options.browseView === "downloaded") {
+    pool = pool.filter((c) => downloadedSet.has(c.key))
   } else {
     pool = pool.filter((c) => !hiddenSet.has(c.key))
   }

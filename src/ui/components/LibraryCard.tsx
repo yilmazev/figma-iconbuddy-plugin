@@ -11,6 +11,7 @@ type LibraryCardProps = {
   selected: boolean
   favorited: boolean
   hidden: boolean
+  savedOnDevice?: boolean
   onToggleFavorite: (key: string) => void
   onToggleHidden: (key: string) => void
   onSelectCollection: (key: string) => void
@@ -22,6 +23,7 @@ export default function LibraryCard({
   selected,
   favorited,
   hidden,
+  savedOnDevice,
   onToggleFavorite,
   onToggleHidden,
   onSelectCollection,
@@ -30,7 +32,13 @@ export default function LibraryCard({
   const rootRef = useRef<HTMLButtonElement>(null)
   const [previews, setPreviews] = useState<IconHit[]>([])
   const [loaded, setLoaded] = useState(false)
-  const [offline, setOffline] = useState(false)
+  const [offline, setOffline] = useState(savedOnDevice ?? false)
+
+  useEffect(() => {
+    if (savedOnDevice !== undefined) {
+      setOffline(savedOnDevice)
+    }
+  }, [savedOnDevice])
 
   useEffect(() => {
     const el = rootRef.current
@@ -41,7 +49,9 @@ export default function LibraryCard({
         if (!entries[0]?.isIntersecting) return
         observer.disconnect()
         setLoaded(true)
-        void isCollectionDownloaded(collection.key).then(setOffline)
+        if (savedOnDevice === undefined) {
+          void isCollectionDownloaded(collection.key).then(setOffline)
+        }
         previewCollectionWithFallback(collection.key, 8)
           .then((result) => setPreviews(result.hits))
           .catch(() => setPreviews([]))
@@ -51,12 +61,12 @@ export default function LibraryCard({
 
     observer.observe(el)
     return () => observer.disconnect()
-  }, [collection.key, loaded])
+  }, [collection.key, loaded, savedOnDevice])
 
   return (
     <div
       className={`rounded-2xl p-3 ${selected ? "bg-white/10" : "bg-white/[0.04]"
-      }`}
+        }`}
     >
       <div className="mb-2.5 flex items-start gap-1">
         <button
@@ -69,7 +79,7 @@ export default function LibraryCard({
           <span className="mt-0.5 flex items-center gap-1.5 text-xs text-neutral-500">
             {offline && (
               <span className="rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400">
-                Offline
+                Downloaded
               </span>
             )}
             {collection.total.toLocaleString()}

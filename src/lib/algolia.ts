@@ -92,3 +92,43 @@ export async function browseCollectionIcons(options: {
     filters: `collectionId:${collectionId}`
   })
 }
+
+export async function runCollectionListSearch(options: {
+  filters: string
+  query: string
+  page: number
+  hitsPerPage: number
+}): Promise<SearchResult> {
+  const { filters, query, page, hitsPerPage } = options
+  return runIndexSearch({ query, page, hitsPerPage, filters })
+}
+
+export async function fetchCollectionListingMeta(
+  collectionId: string,
+  filtersOverride?: string
+): Promise<{ nbHits: number; categories: string[] }> {
+  const filters = filtersOverride ?? `collectionId:${collectionId}`
+
+  const { results } = await client.searchForHits<Record<string, unknown>>({
+    requests: [
+      {
+        indexName: INDEX_NAME,
+        query: "",
+        hitsPerPage: 0,
+        filters,
+        ...(filtersOverride
+          ? {}
+          : { facets: ["categories"], maxValuesPerFacet: 1000 })
+      }
+    ]
+  })
+
+  const result = results[0]
+  const facetCategories = result?.facets?.categories as Record<string, number> | undefined
+  const categories = facetCategories ? Object.keys(facetCategories) : []
+
+  return {
+    nbHits: result?.nbHits ?? 0,
+    categories: filtersOverride ? [] : categories
+  }
+}

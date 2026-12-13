@@ -65,10 +65,17 @@ export async function isCollectionDownloaded(collectionId: string): Promise<bool
 }
 
 export async function listDownloadedCollectionIds(): Promise<string[]> {
+  const all = await listDownloadedCollectionMeta()
+  return all.map((m) => m.collectionId)
+}
+
+export async function listDownloadedCollectionMeta(): Promise<OfflineCollectionMeta[]> {
   const all = await withIdb<OfflineCollectionMeta[]>([], () =>
     idbGetAll<OfflineCollectionMeta>(IDB_STORES.meta)
   )
-  return all.filter((m) => m.iconCount > 0).map((m) => m.collectionId)
+  return all
+    .filter((m) => m.iconCount > 0)
+    .sort((a, b) => b.downloadedAt - a.downloadedAt)
 }
 
 export async function getIconsForCollection(collectionId: string): Promise<IconHit[]> {

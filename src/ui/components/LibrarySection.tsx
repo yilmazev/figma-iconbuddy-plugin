@@ -2,12 +2,14 @@ import type { Collection, IconHit } from "../../types/icon"
 import LibraryCard from "./LibraryCard"
 
 type LibrarySectionProps = {
+  downloaded: Collection[]
   favorites: Collection[]
   libraries: Collection[]
   singleTitle?: string
   favoriteKeys: string[]
   hiddenKeys: string[]
   selectedKey: string | null
+  downloadedKeys: string[]
   onToggleFavorite: (key: string) => void
   onToggleHidden: (key: string) => void
   onSelectCollection: (key: string) => void
@@ -20,6 +22,7 @@ function LibraryList({
   favoriteKeys,
   hiddenKeys,
   selectedKey,
+  downloadedKeys,
   onToggleFavorite,
   onToggleHidden,
   onSelectCollection,
@@ -30,6 +33,7 @@ function LibraryList({
   favoriteKeys: string[]
   hiddenKeys: string[]
   selectedKey: string | null
+  downloadedKeys: string[]
   onToggleFavorite: (key: string) => void
   onToggleHidden: (key: string) => void
   onSelectCollection: (key: string) => void
@@ -50,6 +54,7 @@ function LibraryList({
             selected={selectedKey === collection.key}
             favorited={favoriteKeys.includes(collection.key)}
             hidden={hiddenKeys.includes(collection.key)}
+            savedOnDevice={downloadedKeys.includes(collection.key)}
             onToggleFavorite={onToggleFavorite}
             onToggleHidden={onToggleHidden}
             onSelectCollection={onSelectCollection}
@@ -62,12 +67,14 @@ function LibraryList({
 }
 
 export default function LibrarySection({
+  downloaded,
   favorites,
   libraries,
   singleTitle,
   favoriteKeys,
   hiddenKeys,
   selectedKey,
+  downloadedKeys,
   onToggleFavorite,
   onToggleHidden,
   onSelectCollection,
@@ -82,6 +89,7 @@ export default function LibrarySection({
           favoriteKeys={favoriteKeys}
           hiddenKeys={hiddenKeys}
           selectedKey={selectedKey}
+          downloadedKeys={downloadedKeys}
           onToggleFavorite={onToggleFavorite}
           onToggleHidden={onToggleHidden}
           onSelectCollection={onSelectCollection}
@@ -94,11 +102,24 @@ export default function LibrarySection({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-4">
       <LibraryList
+        title="Downloaded"
+        items={downloaded}
+        favoriteKeys={favoriteKeys}
+        hiddenKeys={hiddenKeys}
+        selectedKey={selectedKey}
+        downloadedKeys={downloadedKeys}
+        onToggleFavorite={onToggleFavorite}
+        onToggleHidden={onToggleHidden}
+        onSelectCollection={onSelectCollection}
+        onSelectIcon={onSelectIcon}
+      />
+      <LibraryList
         title="Favorites"
         items={favorites}
         favoriteKeys={favoriteKeys}
         hiddenKeys={hiddenKeys}
         selectedKey={selectedKey}
+        downloadedKeys={downloadedKeys}
         onToggleFavorite={onToggleFavorite}
         onToggleHidden={onToggleHidden}
         onSelectCollection={onSelectCollection}
@@ -110,6 +131,7 @@ export default function LibrarySection({
         favoriteKeys={favoriteKeys}
         hiddenKeys={hiddenKeys}
         selectedKey={selectedKey}
+        downloadedKeys={downloadedKeys}
         onToggleFavorite={onToggleFavorite}
         onToggleHidden={onToggleHidden}
         onSelectCollection={onSelectCollection}

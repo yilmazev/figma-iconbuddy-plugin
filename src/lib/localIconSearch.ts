@@ -1,5 +1,5 @@
 import type { IconHit, SearchResult } from "../types/icon"
-import { fetchAllCollectionIconsFromIconBuddy } from "./iconbuddyScrape"
+import { fetchAllCollectionIconsFromAlgolia } from "./algoliaListCollection"
 import { svgUrl } from "./iconUrl"
 import { matchesIconQuery, paginateIconHits } from "./offline/search"
 import { getIconsForCollection, isCollectionDownloaded } from "./offline/storage"
@@ -55,7 +55,7 @@ export async function fetchAllCollectionIcons(
     return icons
   }
 
-  const all = await fetchAllCollectionIconsFromIconBuddy({
+  const all = await fetchAllCollectionIconsFromAlgolia({
     collectionId,
     signal: options?.signal,
     onListingProgress: options?.onListingProgress
@@ -70,10 +70,16 @@ async function fetchSvgText(collectionId: string, slug: string): Promise<string>
   return res.text()
 }
 
+export type LibraryLoadProgress = {
+  phase: "listing" | "fetching"
+  current: number
+  total: number
+}
+
 export async function loadLibrarySessionWithSvgs(options: {
   collectionId: string
   signal?: AbortSignal
-  onProgress?: (current: number, total: number) => void
+  onProgress?: (update: LibraryLoadProgress) => void
 }): Promise<IconHit[]> {
   const { collectionId, signal, onProgress } = options
   const existing = sessionSvgCache.get(collectionId)
@@ -83,24 +89,29 @@ export async function loadLibrarySessionWithSvgs(options: {
 
   const listed = await fetchAllCollectionIcons(collectionId, {
     signal,
-    onListingProgress: (loaded, expected) => onProgress?.(loaded, expected ?? loaded)
+    onListingProgress: (loaded, expected) =>
+      onProgress?.({
+        phase: "listing",
+        current: loaded,
+        total: expected ?? loaded
+      })
   })
   if (signal?.aborted) throw new DOMException("Aborted", "AbortError")
 
   const total = listed.length
-  onProgress?.(0, total)
+  onProgress?.({ phase: "fetching", current: 0, total })
 
   let done = 0
   const withSvg = await mapPool(listed, SVG_CONCURRENCY, async (hit) => {
     if (signal?.aborted) throw new DOMException("Aborted", "AbortError")
     if (hit.svgContent) {
       done++
-      onProgress?.(done, total)
+      onProgress?.({ phase: "fetching", current: done, total })
       return hit
     }
     const svgContent = await fetchSvgText(hit.collectionId, hit.slug)
     done++
-    onProgress?.(done, total)
+    onProgress?.({ phase: "fetching", current: done, total })
     return { ...hit, svgContent }
   })
 

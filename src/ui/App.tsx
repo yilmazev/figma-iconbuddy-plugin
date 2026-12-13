@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import collectionsData from "../data/collections.json"
 import {
   buildRecommendedOrderMap,
@@ -14,32 +14,50 @@ import {
   readHiddenLibraries,
   toggleHiddenLibrary
 } from "../lib/hiddenLibraries"
-import { matchesIconQuery } from "../lib/offline/search"
-import { compileSearchQuery, scoreSearchMatch } from "../lib/searchText"
 import {
-  clearCollectionIconCache,
-  loadLibrarySessionWithSvgs
-} from "../lib/localIconSearch"
-import { downloadCollectionOffline } from "../lib/offline/download"
+  cancelLibraryDownload,
+  ensureLibraryDownload,
+  getActiveLibraryDownloads,
+  getAggregateDownloadProgress,
+  getLibraryDownloadJob,
+  onLibraryDownloadSettled,
+  subscribeLibraryDownloads
+} from "../lib/libraryDownloadManager"
+import { getSessionLibraryIcons } from "../lib/localIconSearch"
 import { isIndexedDbAvailable } from "../lib/offline/db"
+import { matchesIconQuery } from "../lib/offline/search"
 import {
   getCollectionMeta,
   getStoredIcon,
-  isCollectionDownloaded
+  isCollectionDownloaded,
+  listDownloadedCollectionIds
 } from "../lib/offline/storage"
-import type { Collection, DownloadProgress, IconHit } from "../types/icon"
+import {
+  buildIconStyleTabs,
+  getIconStyleKey,
+  pickDefaultStyleTab,
+  shouldShowIconStyleTabs,
+  type IconStyleKey,
+  type IconStyleTab
+} from "../lib/iconStyleVariants"
+import { compileSearchQuery, scoreSearchMatch } from "../lib/searchText"
+import type { Collection, IconHit } from "../types/icon"
+import ActiveDownloadsMenu from "./components/ActiveDownloadsMenu"
 import IconGrid from "./components/IconGrid"
+import IconStyleTabs from "./components/IconStyleTabs"
+import LibraryBrowseBar from "./components/LibraryBrowseBar"
 import LibraryBrowseToolbar from "./components/LibraryBrowseToolbar"
 import LibraryCard from "./components/LibraryCard"
-import LibraryDownloadBar from "./components/LibraryDownloadBar"
 import LibrarySection from "./components/LibrarySection"
 import IconArrowLeft from "../icons/mage/arrow-left.svg?react"
 import IconSlot from "../icons/IconSlot"
 import SearchBar from "./components/SearchBar"
 
 const collections = collectionsData as Collection[]
+const collectionByKey = new Map(collections.map((c) => [c.key, c]))
 const recommendedOrderMap = buildRecommendedOrderMap(collections)
 const HITS_PER_PAGE = 48
+const EMPTY_STYLE_TABS: IconStyleTab[] = []
 
 async function postInsertIcon(hit: IconHit) {
   let svgContent = hit.svgContent
@@ -70,26 +88,63 @@ export default function App() {
   const [selectedCollectionId, setSelectedCollectionId] = useState<string | null>(null)
   const [libraryIcons, setLibraryIcons] = useState<IconHit[] | null>(null)
   const [libraryLoadError, setLibraryLoadError] = useState<string | null>(null)
-  const [libraryLoading, setLibraryLoading] = useState(false)
-  const [libraryLoadProgress, setLibraryLoadProgress] = useState<{ current: number; total: number } | null>(null)
   const [page, setPage] = useState(0)
   const [loadingMore, setLoadingMore] = useState(false)
   const [browseMode, setBrowseMode] = useState(false)
-  const [offlineReady, setOfflineReady] = useState(false)
-  const [offlineCount, setOfflineCount] = useState(0)
-  const [downloading, setDownloading] = useState(false)
-  const [downloadProgress, setDownloadProgress] = useState<DownloadProgress | null>(null)
+  const [savedLocally, setSavedLocally] = useState(false)
+  const [savedCount, setSavedCount] = useState(0)
+  const [downloadedKeys, setDownloadedKeys] = useState<string[]>([])
   const [libraryListKey, setLibraryListKey] = useState(0)
   const [favoriteKeys, setFavoriteKeys] = useState<string[]>(() => readFavoriteLibraries())
   const [hiddenKeys, setHiddenKeys] = useState<string[]>(() => readHiddenLibraries())
   const [browseView, setBrowseView] = useState<LibraryBrowseView>("default")
   const [idbAvailable] = useState(() => isIndexedDbAvailable())
-  const downloadAbort = useRef<AbortController | null>(null)
-  const libraryLoadAbort = useRef<AbortController | null>(null)
+  const [iconStyleTab, setIconStyleTab] = useState<IconStyleKey>("default")
   const iconScrollRef = useRef<HTMLDivElement>(null)
+  const lastStyleCollectionRef = useRef<string | null>(null)
+
+  const activeDownloads = useSyncExternalStore(
+    subscribeLibraryDownloads,
+    getActiveLibraryDownloads,
+    getActiveLibraryDownloads
+  )
+  const aggregateDownloadProgress = useSyncExternalStore(
+    subscribeLibraryDownloads,
+    getAggregateDownloadProgress,
+    getAggregateDownloadProgress
+  )
 
   const hiddenSet = useMemo(() => new Set(hiddenKeys), [hiddenKeys])
   const inLibraryBrowse = browseMode && Boolean(selectedCollectionId)
+
+  const activeJobForLibrary = selectedCollectionId
+    ? getLibraryDownloadJob(selectedCollectionId)
+    : undefined
+
+  const libraryLoading = Boolean(activeJobForLibrary)
+  const libraryLoadProgress = activeJobForLibrary
+    ? { current: activeJobForLibrary.current, total: activeJobForLibrary.total }
+    : null
+
+  const refreshDownloadedKeys = useCallback(async () => {
+    if (!idbAvailable) {
+      setDownloadedKeys([])
+      return
+    }
+    const ids = await listDownloadedCollectionIds()
+    setDownloadedKeys(ids)
+    setLibraryListKey((k) => k + 1)
+  }, [idbAvailable])
+
+  useEffect(() => {
+    void refreshDownloadedKeys()
+  }, [refreshDownloadedKeys])
+
+  useEffect(() => {
+    return onLibraryDownloadSettled(() => {
+      void refreshDownloadedKeys()
+    })
+  }, [refreshDownloadedKeys])
 
   const libraryLists = useMemo(
     () =>
@@ -97,11 +152,12 @@ export default function App() {
         collections,
         favoriteKeys,
         hiddenKeys,
+        downloadedKeys,
         browseView,
         sort: "recommended",
         recommendedOrderMap
       }),
-    [favoriteKeys, hiddenKeys, browseView]
+    [favoriteKeys, hiddenKeys, downloadedKeys, browseView]
   )
 
   const librarySearchHits = useMemo(() => {
@@ -109,9 +165,10 @@ export default function App() {
     return searchLibraries(collections, debouncedQuery, {
       hiddenKeys,
       favoriteKeys,
+      downloadedKeys,
       browseView
     })
-  }, [debouncedQuery, inLibraryBrowse, hiddenKeys, favoriteKeys, browseView])
+  }, [debouncedQuery, inLibraryBrowse, hiddenKeys, favoriteKeys, downloadedKeys, browseView])
 
   const searchPlaceholder = inLibraryBrowse
     ? "Search icons in this library…"
@@ -131,6 +188,19 @@ export default function App() {
     }
   }
 
+  const handleCancelDownload = useCallback(
+    (collectionId: string) => {
+      void cancelLibraryDownload(collectionId).then(() => {
+        if (selectedCollectionId === collectionId) {
+          setLibraryIcons(null)
+          setLibraryLoadError(null)
+        }
+        void refreshDownloadedKeys()
+      })
+    },
+    [selectedCollectionId, refreshDownloadedKeys]
+  )
+
   const selectedCollection = selectedCollectionId
     ? collections.find((c) => c.key === selectedCollectionId)
     : undefined
@@ -146,70 +216,89 @@ export default function App() {
 
   useEffect(() => {
     setPage(0)
-  }, [debouncedQuery, selectedCollectionId])
+  }, [debouncedQuery, selectedCollectionId, iconStyleTab])
 
-  const refreshOfflineStatus = useCallback(async (collectionId: string | null) => {
+  const iconStyleTabs = useMemo(() => {
+    if (!libraryIcons?.length) return EMPTY_STYLE_TABS
+    return buildIconStyleTabs(libraryIcons.map((hit) => hit.slug))
+  }, [libraryIcons])
+
+  const showIconStyleTabs = shouldShowIconStyleTabs(iconStyleTabs)
+
+  useEffect(() => {
+    if (!selectedCollectionId) {
+      lastStyleCollectionRef.current = null
+      return
+    }
+
+    const collectionChanged = lastStyleCollectionRef.current !== selectedCollectionId
+    lastStyleCollectionRef.current = selectedCollectionId
+
+    if (iconStyleTabs.length === 0) {
+      if (collectionChanged) setIconStyleTab("default")
+      return
+    }
+
+    setIconStyleTab((current) => {
+      const keys = iconStyleTabs.map((tab) => tab.key)
+      if (collectionChanged) {
+        return pickDefaultStyleTab(iconStyleTabs)
+      }
+      return keys.includes(current) ? current : pickDefaultStyleTab(iconStyleTabs)
+    })
+  }, [selectedCollectionId, iconStyleTabs])
+
+  const refreshSavedStatus = useCallback(async (collectionId: string | null) => {
     if (!collectionId || !idbAvailable) {
-      setOfflineReady(false)
-      setOfflineCount(0)
+      setSavedLocally(false)
+      setSavedCount(0)
       return
     }
     const ready = await isCollectionDownloaded(collectionId)
-    setOfflineReady(ready)
+    setSavedLocally(ready)
     if (ready) {
       const meta = await getCollectionMeta(collectionId)
-      setOfflineCount(meta?.iconCount ?? 0)
+      setSavedCount(meta?.iconCount ?? 0)
     } else {
-      setOfflineCount(0)
+      setSavedCount(0)
     }
   }, [idbAvailable])
 
   useEffect(() => {
-    void refreshOfflineStatus(selectedCollectionId)
-  }, [selectedCollectionId, refreshOfflineStatus])
+    void refreshSavedStatus(selectedCollectionId)
+  }, [selectedCollectionId, refreshSavedStatus, downloadedKeys])
 
   useEffect(() => {
     if (!selectedCollectionId || !browseMode) {
-      libraryLoadAbort.current?.abort()
-      setLibraryIcons(null)
-      setLibraryLoadError(null)
-      setLibraryLoading(false)
-      setLibraryLoadProgress(null)
       return
     }
 
-    libraryLoadAbort.current?.abort()
-    const controller = new AbortController()
-    libraryLoadAbort.current = controller
-
-    setLibraryIcons(null)
+    const collectionId = selectedCollectionId
+    const collectionName = collectionByKey.get(collectionId)?.name ?? collectionId
+    const cached = getSessionLibraryIcons(collectionId)
+    if (cached?.length) {
+      setLibraryIcons(cached)
+    } else {
+      setLibraryIcons(null)
+    }
     setLibraryLoadError(null)
-    setLibraryLoading(true)
-    setLibraryLoadProgress({ current: 0, total: 0 })
 
-    void loadLibrarySessionWithSvgs({
-      collectionId: selectedCollectionId,
-      signal: controller.signal,
-      onProgress: (current, total) => setLibraryLoadProgress({ current, total })
-    })
+    void ensureLibraryDownload(collectionId, collectionName)
       .then((icons) => {
-        if (controller.signal.aborted) return
         setLibraryIcons(icons)
+        void refreshSavedStatus(collectionId)
       })
       .catch((error) => {
-        if (error instanceof DOMException && error.name === "AbortError") return
+        if (error instanceof DOMException && error.name === "AbortError") {
+          setLibraryIcons(null)
+          return
+        }
         console.error("library load failed", error)
         setLibraryLoadError("Could not load this library")
         setLibraryIcons([])
       })
-      .finally(() => {
-        if (!controller.signal.aborted) {
-          setLibraryLoading(false)
-        }
-      })
 
-    return () => controller.abort()
-  }, [selectedCollectionId, browseMode])
+  }, [selectedCollectionId, browseMode, refreshSavedStatus])
 
   const iconSearchCompiled = useMemo(
     () => compileSearchQuery(debouncedQuery),
@@ -218,10 +307,14 @@ export default function App() {
 
   const filteredIcons = useMemo(() => {
     if (!libraryIcons) return []
+    const byStyle =
+      showIconStyleTabs
+        ? libraryIcons.filter((hit) => getIconStyleKey(hit.slug) === iconStyleTab)
+        : libraryIcons
     if (!iconSearchCompiled.raw) {
-      return [...libraryIcons].sort((a, b) => a.title.localeCompare(b.title, "en"))
+      return [...byStyle].sort((a, b) => a.title.localeCompare(b.title, "en"))
     }
-    const pool = libraryIcons.filter((hit) => matchesIconQuery(hit, debouncedQuery))
+    const pool = byStyle.filter((hit) => matchesIconQuery(hit, debouncedQuery))
     return pool.sort((a, b) => {
       const hayA = `${a.title} ${a.slug} ${a.collection}`
       const hayB = `${b.title} ${b.slug} ${b.collection}`
@@ -230,7 +323,7 @@ export default function App() {
       if (sb !== sa) return sb - sa
       return a.title.localeCompare(b.title, "en")
     })
-  }, [libraryIcons, debouncedQuery, iconSearchCompiled])
+  }, [libraryIcons, debouncedQuery, iconSearchCompiled, showIconStyleTabs, iconStyleTab])
 
   const nbPages = Math.ceil(filteredIcons.length / HITS_PER_PAGE)
 
@@ -256,44 +349,12 @@ export default function App() {
   }
 
   const handleBackFromLibrary = () => {
-    libraryLoadAbort.current?.abort()
     setSelectedCollectionId(null)
     setBrowseMode(false)
     setQuery("")
     setDebouncedQuery("")
     setLibraryIcons(null)
     setPage(0)
-  }
-
-  const handleDownload = async () => {
-    if (!selectedCollectionId || !selectedCollection || downloading || !idbAvailable) return
-
-    downloadAbort.current?.abort()
-    const controller = new AbortController()
-    downloadAbort.current = controller
-
-    setDownloading(true)
-    setDownloadProgress({ phase: "listing", current: 0, total: 0 })
-
-    try {
-      const count = await downloadCollectionOffline({
-        collectionId: selectedCollectionId,
-        collectionName: selectedCollection.name,
-        signal: controller.signal,
-        onProgress: setDownloadProgress
-      })
-      clearCollectionIconCache(selectedCollectionId)
-      setOfflineCount(count)
-      setOfflineReady(count > 0)
-      setLibraryListKey((k) => k + 1)
-    } catch (error) {
-      if (error instanceof DOMException && error.name === "AbortError") return
-      console.error("download failed", error)
-    } finally {
-      setDownloading(false)
-      setDownloadProgress(null)
-      downloadAbort.current = null
-    }
   }
 
   const showLibraryPanel = inLibraryBrowse
@@ -316,9 +377,16 @@ export default function App() {
             <IconSlot icon={IconArrowLeft} size={20} />
           </button>
         )}
-        <h1 className="min-w-0 truncate text-base font-semibold tracking-tight text-white">
+        <h1 className="min-w-0 flex-1 truncate text-base font-semibold tracking-tight text-white">
           {inLibraryBrowse && selectedCollection ? selectedCollection.name : "IconBuddy"}
         </h1>
+        {!inLibraryBrowse && (
+          <ActiveDownloadsMenu
+            jobs={activeDownloads}
+            progress={aggregateDownloadProgress}
+            onCancel={handleCancelDownload}
+          />
+        )}
       </header>
 
       <SearchBar
@@ -332,24 +400,27 @@ export default function App() {
         <div ref={iconScrollRef} className="min-h-0 flex-1 overflow-y-auto">
           <div className="flex flex-col gap-3 pb-2">
             {selectedCollection && (
-              <LibraryDownloadBar
+              <LibraryBrowseBar
                 collectionName={selectedCollection.name}
-                offlineReady={offlineReady}
-                offlineCount={offlineCount}
-                downloading={downloading}
-                progress={downloadProgress}
                 libraryLoading={libraryLoading}
                 libraryLoadProgress={libraryLoadProgress}
-                offlineStorageAvailable={idbAvailable}
+                savedLocally={savedLocally}
+                savedCount={savedCount}
                 favorited={favoriteKeys.includes(selectedCollection.key)}
                 hidden={hiddenKeys.includes(selectedCollection.key)}
                 onToggleFavorite={() => handleToggleFavorite(selectedCollection.key)}
                 onToggleHidden={() => handleToggleHidden(selectedCollection.key)}
-                onDownload={() => void handleDownload()}
               />
             )}
             {libraryLoadError && (
               <p className="text-center text-sm text-red-400/90">{libraryLoadError}</p>
+            )}
+            {showIconStyleTabs && (
+              <IconStyleTabs
+                tabs={iconStyleTabs}
+                value={iconStyleTab}
+                onChange={setIconStyleTab}
+              />
             )}
             <IconGrid
               hits={displayedHits}
@@ -384,6 +455,7 @@ export default function App() {
                   selected={false}
                   favorited={favoriteKeys.includes(collection.key)}
                   hidden={hiddenKeys.includes(collection.key)}
+                  savedOnDevice={downloadedKeys.includes(collection.key)}
                   onToggleFavorite={handleToggleFavorite}
                   onToggleHidden={handleToggleHidden}
                   onSelectCollection={handleSelectCollection}
@@ -403,12 +475,14 @@ export default function App() {
           />
           <LibrarySection
             key={libraryListKey}
+            downloaded={libraryLists.downloaded}
             favorites={libraryLists.favorites}
             libraries={libraryLists.libraries}
             singleTitle={libraryLists.singleTitle}
             favoriteKeys={favoriteKeys}
             hiddenKeys={hiddenKeys}
             selectedKey={selectedCollectionId}
+            downloadedKeys={downloadedKeys}
             onToggleFavorite={handleToggleFavorite}
             onToggleHidden={handleToggleHidden}
             onSelectCollection={handleSelectCollection}

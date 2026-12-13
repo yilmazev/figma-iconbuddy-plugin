@@ -52,12 +52,12 @@ An open-source plugin that lets you **search [IconBuddy](https://iconbuddy.com/)
 - Star libraries with the **heart** control, or filter with **My favorites**.
 - Use **Hide** (eye / eye-off) to remove a library from the main list; turn on **Show hidden** to see them again.
 
-### Offline download
+### Downloaded libraries
 
-1. Open a library (browse view, no search query).
-2. Click **Download** to save the full library to **IndexedDB** in the plugin UI (SVG + metadata).
-3. Downloaded libraries show an **Offline** badge in the list.
-4. If Algolia or the CDN is unavailable, browse and search fall back to downloaded data for that library—or to all downloaded libraries when searching globally.
+1. Open a library — icons load for browse/search, then the library is **saved locally** (IndexedDB) automatically when loading finishes.
+2. On the home screen, use the **Downloaded** section or filter chip to see libraries already on this device.
+3. Downloaded libraries show a **Downloaded** badge in the list.
+4. Re-opening a downloaded library uses local data first (faster, works when listing APIs are slow).
 
 ---
 
@@ -68,6 +68,6 @@ npm run lint
 npm run build
 ```
 
-**Network access** (see [`manifest.json`](manifest.json)): Algolia search API, `iconbuddy.com` collection listing pages (full library catalog), and `files.svgcdn.io` for icon SVGs.
+**Network access** (see [`manifest.json`](manifest.json)): Algolia search API (including sharded full-library listing) and `files.svgcdn.io` for icon SVGs.
 
 UI icons are local SVGs imported with [vite-plugin-svgr](https://github.com/vitejs/vite-plugin-svgr) (`*.svg?react`).

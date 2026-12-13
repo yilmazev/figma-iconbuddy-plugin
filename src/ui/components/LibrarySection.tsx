@@ -1,0 +1,120 @@
+import type { Collection, IconHit } from "../../types/icon"
+import LibraryCard from "./LibraryCard"
+
+type LibrarySectionProps = {
+  favorites: Collection[]
+  libraries: Collection[]
+  singleTitle?: string
+  favoriteKeys: string[]
+  hiddenKeys: string[]
+  selectedKey: string | null
+  onToggleFavorite: (key: string) => void
+  onToggleHidden: (key: string) => void
+  onSelectCollection: (key: string) => void
+  onSelectIcon: (hit: IconHit) => void
+}
+
+function LibraryList({
+  title,
+  items,
+  favoriteKeys,
+  hiddenKeys,
+  selectedKey,
+  onToggleFavorite,
+  onToggleHidden,
+  onSelectCollection,
+  onSelectIcon
+}: {
+  title: string
+  items: Collection[]
+  favoriteKeys: string[]
+  hiddenKeys: string[]
+  selectedKey: string | null
+  onToggleFavorite: (key: string) => void
+  onToggleHidden: (key: string) => void
+  onSelectCollection: (key: string) => void
+  onSelectIcon: (hit: IconHit) => void
+}) {
+  if (items.length === 0) return null
+
+  return (
+    <div className="space-y-2">
+      <h2 className="px-0.5 text-[11px] font-semibold uppercase tracking-wider text-neutral-500">
+        {title}
+      </h2>
+      <div className="grid grid-cols-1 gap-2">
+        {items.map((collection) => (
+          <LibraryCard
+            key={collection.key}
+            collection={collection}
+            selected={selectedKey === collection.key}
+            favorited={favoriteKeys.includes(collection.key)}
+            hidden={hiddenKeys.includes(collection.key)}
+            onToggleFavorite={onToggleFavorite}
+            onToggleHidden={onToggleHidden}
+            onSelectCollection={onSelectCollection}
+            onSelectIcon={onSelectIcon}
+          />
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export default function LibrarySection({
+  favorites,
+  libraries,
+  singleTitle,
+  favoriteKeys,
+  hiddenKeys,
+  selectedKey,
+  onToggleFavorite,
+  onToggleHidden,
+  onSelectCollection,
+  onSelectIcon
+}: LibrarySectionProps) {
+  if (singleTitle) {
+    return (
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-4">
+        <LibraryList
+          title={singleTitle}
+          items={favorites}
+          favoriteKeys={favoriteKeys}
+          hiddenKeys={hiddenKeys}
+          selectedKey={selectedKey}
+          onToggleFavorite={onToggleFavorite}
+          onToggleHidden={onToggleHidden}
+          onSelectCollection={onSelectCollection}
+          onSelectIcon={onSelectIcon}
+        />
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-4">
+      <LibraryList
+        title="Favorites"
+        items={favorites}
+        favoriteKeys={favoriteKeys}
+        hiddenKeys={hiddenKeys}
+        selectedKey={selectedKey}
+        onToggleFavorite={onToggleFavorite}
+        onToggleHidden={onToggleHidden}
+        onSelectCollection={onSelectCollection}
+        onSelectIcon={onSelectIcon}
+      />
+      <LibraryList
+        title={favorites.length > 0 ? "Libraries" : "Icon libraries"}
+        items={libraries}
+        favoriteKeys={favoriteKeys}
+        hiddenKeys={hiddenKeys}
+        selectedKey={selectedKey}
+        onToggleFavorite={onToggleFavorite}
+        onToggleHidden={onToggleHidden}
+        onSelectCollection={onSelectCollection}
+        onSelectIcon={onSelectIcon}
+      />
+    </div>
+  )
+}

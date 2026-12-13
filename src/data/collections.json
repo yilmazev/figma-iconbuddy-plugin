@@ -1,0 +1,1087 @@
+[
+  {
+    "key": "material-symbols",
+    "name": "Material Symbols",
+    "total": 14840
+  },
+  {
+    "key": "material-symbols-light",
+    "name": "Material Symbols Light",
+    "total": 14910
+  },
+  {
+    "key": "ic",
+    "name": "Google Material Icons",
+    "total": 10955
+  },
+  {
+    "key": "mdi",
+    "name": "Material Design Icons",
+    "total": 7447
+  },
+  {
+    "key": "mdi-light",
+    "name": "Material Design Light",
+    "total": 284
+  },
+  {
+    "key": "line-md",
+    "name": "Material Line Icons",
+    "total": 1091
+  },
+  {
+    "key": "solar",
+    "name": "Solar",
+    "total": 7401
+  },
+  {
+    "key": "tabler",
+    "name": "Tabler Icons",
+    "total": 5963
+  },
+  {
+    "key": "mingcute",
+    "name": "MingCute Icon",
+    "total": 3098
+  },
+  {
+    "key": "ri",
+    "name": "Remix Icon",
+    "total": 3135
+  },
+  {
+    "key": "mynaui",
+    "name": "Myna UI Icons",
+    "total": 2544
+  },
+  {
+    "key": "iconamoon",
+    "name": "IconaMoon",
+    "total": 1781
+  },
+  {
+    "key": "iconoir",
+    "name": "Iconoir",
+    "total": 1671
+  },
+  {
+    "key": "lucide",
+    "name": "Lucide",
+    "total": 1637
+  },
+  {
+    "key": "lucide-lab",
+    "name": "Lucide Lab",
+    "total": 373
+  },
+  {
+    "key": "uil",
+    "name": "Unicons",
+    "total": 1215
+  },
+  {
+    "key": "tdesign",
+    "name": "TDesign Icons",
+    "total": 2130
+  },
+  {
+    "key": "si",
+    "name": "Sargam Icons",
+    "total": 1227
+  },
+  {
+    "key": "bx",
+    "name": "BoxIcons",
+    "total": 814
+  },
+  {
+    "key": "bxs",
+    "name": "BoxIcons Solid",
+    "total": 665
+  },
+  {
+    "key": "majesticons",
+    "name": "Majesticons",
+    "total": 760
+  },
+  {
+    "key": "gg",
+    "name": "css.gg",
+    "total": 704
+  },
+  {
+    "key": "flowbite",
+    "name": "Flowbite Icons",
+    "total": 751
+  },
+  {
+    "key": "basil",
+    "name": "Basil",
+    "total": 493
+  },
+  {
+    "key": "pixelarticons",
+    "name": "Pixelarticons",
+    "total": 486
+  },
+  {
+    "key": "pixel",
+    "name": "Pixel Icon",
+    "total": 450
+  },
+  {
+    "key": "akar-icons",
+    "name": "Akar Icons",
+    "total": 454
+  },
+  {
+    "key": "ci",
+    "name": "coolicons",
+    "total": 442
+  },
+  {
+    "key": "proicons",
+    "name": "ProIcons",
+    "total": 521
+  },
+  {
+    "key": "typcn",
+    "name": "Typicons",
+    "total": 336
+  },
+  {
+    "key": "meteor-icons",
+    "name": "Meteor Icons",
+    "total": 321
+  },
+  {
+    "key": "prime",
+    "name": "Prime Icons",
+    "total": 313
+  },
+  {
+    "key": "circum",
+    "name": "Circum Icons",
+    "total": 288
+  },
+  {
+    "key": "fe",
+    "name": "Feather Icon",
+    "total": 255
+  },
+  {
+    "key": "eos-icons",
+    "name": "EOS Icons",
+    "total": 253
+  },
+  {
+    "key": "bitcoin-icons",
+    "name": "Bitcoin Icons",
+    "total": 250
+  },
+  {
+    "key": "humbleicons",
+    "name": "Humbleicons",
+    "total": 268
+  },
+  {
+    "key": "uim",
+    "name": "Unicons Monochrome",
+    "total": 298
+  },
+  {
+    "key": "uit",
+    "name": "Unicons Thin Line",
+    "total": 216
+  },
+  {
+    "key": "uis",
+    "name": "Unicons Solid",
+    "total": 190
+  },
+  {
+    "key": "gridicons",
+    "name": "Gridicons",
+    "total": 207
+  },
+  {
+    "key": "cuida",
+    "name": "Cuida Icons",
+    "total": 182
+  },
+  {
+    "key": "weui",
+    "name": "WeUI Icon",
+    "total": 162
+  },
+  {
+    "key": "duo-icons",
+    "name": "Duoicons",
+    "total": 91
+  },
+  {
+    "key": "svg-spinners",
+    "name": "SVG Spinners",
+    "total": 46
+  },
+  {
+    "key": "hugeicons",
+    "name": "Huge Icons",
+    "total": 4556
+  },
+  {
+    "key": "lets-icons",
+    "name": "Lets Icons",
+    "total": 1528
+  },
+  {
+    "key": "streamline-ultimate",
+    "name": "Ultimate free icons",
+    "total": 1999
+  },
+  {
+    "key": "streamline-plump",
+    "name": "Plump free icons",
+    "total": 1499
+  },
+  {
+    "key": "streamline-sharp",
+    "name": "Sharp free icons",
+    "total": 1500
+  },
+  {
+    "key": "mage",
+    "name": "Mage Icons",
+    "total": 1042
+  },
+  {
+    "key": "stash",
+    "name": "Stash Icons",
+    "total": 982
+  },
+  {
+    "key": "lineicons",
+    "name": "Lineicons",
+    "total": 606
+  },
+  {
+    "key": "icon-park-outline",
+    "name": "IconPark Outline",
+    "total": 2658
+  },
+  {
+    "key": "icon-park-solid",
+    "name": "IconPark Solid",
+    "total": 1947
+  },
+  {
+    "key": "icon-park-twotone",
+    "name": "IconPark TwoTone",
+    "total": 1944
+  },
+  {
+    "key": "jam",
+    "name": "Jam Icons",
+    "total": 940
+  },
+  {
+    "key": "streamline-cyber",
+    "name": "Cyber free icons",
+    "total": 500
+  },
+  {
+    "key": "guidance",
+    "name": "Guidance",
+    "total": 360
+  },
+  {
+    "key": "carbon",
+    "name": "Carbon",
+    "total": 2392
+  },
+  {
+    "key": "ion",
+    "name": "IonIcons",
+    "total": 1357
+  },
+  {
+    "key": "famicons",
+    "name": "Famicons",
+    "total": 1342
+  },
+  {
+    "key": "ant-design",
+    "name": "Ant Design Icons",
+    "total": 830
+  },
+  {
+    "key": "lsicon",
+    "name": "Lsicon",
+    "total": 716
+  },
+  {
+    "key": "gravity-ui",
+    "name": "Gravity UI Icons",
+    "total": 744
+  },
+  {
+    "key": "cil",
+    "name": "CoreUI Free",
+    "total": 554
+  },
+  {
+    "key": "roentgen",
+    "name": "Röntgen",
+    "total": 514
+  },
+  {
+    "key": "ep",
+    "name": "Element Plus",
+    "total": 293
+  },
+  {
+    "key": "charm",
+    "name": "Charm Icons",
+    "total": 261
+  },
+  {
+    "key": "quill",
+    "name": "Quill Icons",
+    "total": 140
+  },
+  {
+    "key": "bytesize",
+    "name": "Bytesize Icons",
+    "total": 101
+  },
+  {
+    "key": "bi",
+    "name": "Bootstrap Icons",
+    "total": 2078
+  },
+  {
+    "key": "streamline-pixel",
+    "name": "Pixel free icons",
+    "total": 662
+  },
+  {
+    "key": "streamline-block",
+    "name": "Streamline Block",
+    "total": 300
+  },
+  {
+    "key": "rivet-icons",
+    "name": "Rivet Icons",
+    "total": 210
+  },
+  {
+    "key": "nimbus",
+    "name": "Nimbus",
+    "total": 140
+  },
+  {
+    "key": "formkit",
+    "name": "FormKit Icons",
+    "total": 144
+  },
+  {
+    "key": "fluent",
+    "name": "Fluent UI System Icons",
+    "total": 18519
+  },
+  {
+    "key": "ph",
+    "name": "Phosphor",
+    "total": 9072
+  },
+  {
+    "key": "teenyicons",
+    "name": "Teenyicons",
+    "total": 1200
+  },
+  {
+    "key": "clarity",
+    "name": "Clarity",
+    "total": 1103
+  },
+  {
+    "key": "streamline-freehand",
+    "name": "Freehand free icons",
+    "total": 1
+  },
+  {
+    "key": "ix",
+    "name": "Siemens Industrial Experience Icons",
+    "total": 1407
+  },
+  {
+    "key": "octicon",
+    "name": "Octicons",
+    "total": 670
+  },
+  {
+    "key": "memory",
+    "name": "Memory Icons",
+    "total": 651
+  },
+  {
+    "key": "system-uicons",
+    "name": "System UIcons",
+    "total": 430
+  },
+  {
+    "key": "radix-icons",
+    "name": "Radix Icons",
+    "total": 332
+  },
+  {
+    "key": "zondicons",
+    "name": "Zondicons",
+    "total": 297
+  },
+  {
+    "key": "uiw",
+    "name": "uiw icons",
+    "total": 214
+  },
+  {
+    "key": "codex",
+    "name": "CodeX Icons",
+    "total": 78
+  },
+  {
+    "key": "ei",
+    "name": "Evil Icons",
+    "total": 70
+  },
+  {
+    "key": "heroicons",
+    "name": "HeroIcons",
+    "total": 1288
+  },
+  {
+    "key": "sidekickicons",
+    "name": "SidekickIcons",
+    "total": 224
+  },
+  {
+    "key": "pepicons-pop",
+    "name": "Pepicons Pop!",
+    "total": 1275
+  },
+  {
+    "key": "pepicons-print",
+    "name": "Pepicons Print",
+    "total": 1275
+  },
+  {
+    "key": "pepicons-pencil",
+    "name": "Pepicons Pencil",
+    "total": 1275
+  },
+  {
+    "key": "f7",
+    "name": "Framework7 Icons",
+    "total": 1253
+  },
+  {
+    "key": "pajamas",
+    "name": "Gitlab SVGs",
+    "total": 410
+  },
+  {
+    "key": "garden",
+    "name": "Garden SVG Icons",
+    "total": 908
+  },
+  {
+    "key": "streamline",
+    "name": "Streamline",
+    "total": 3
+  },
+  {
+    "key": "streamline-flex",
+    "name": "Flex free icons",
+    "total": 1500
+  },
+  {
+    "key": "fa7-solid",
+    "name": "Font Awesome Solid",
+    "total": 1983
+  },
+  {
+    "key": "fa7-regular",
+    "name": "Font Awesome Regular",
+    "total": 272
+  },
+  {
+    "key": "picon",
+    "name": "Pico-icon",
+    "total": 824
+  },
+  {
+    "key": "ooui",
+    "name": "OOUI",
+    "total": 370
+  },
+  {
+    "key": "maki",
+    "name": "Maki",
+    "total": 215
+  },
+  {
+    "key": "temaki",
+    "name": "Temaki",
+    "total": 539
+  },
+  {
+    "key": "oui",
+    "name": "OpenSearch UI",
+    "total": 437
+  },
+  {
+    "key": "nrk",
+    "name": "NRK Core Icons",
+    "total": 236
+  },
+  {
+    "key": "dinkie-icons",
+    "name": "Dinkie Icons",
+    "total": 1198
+  },
+  {
+    "key": "qlementine-icons",
+    "name": "Qlementine Icons",
+    "total": 757
+  },
+  {
+    "key": "streamline-ultimate-color",
+    "name": "Ultimate color icons",
+    "total": 998
+  },
+  {
+    "key": "streamline-plump-color",
+    "name": "Plump color icons",
+    "total": 1
+  },
+  {
+    "key": "streamline-freehand-color",
+    "name": "Freehand color icons",
+    "total": 1
+  },
+  {
+    "key": "streamline-kameleon-color",
+    "name": "Kameleon color icons",
+    "total": 400
+  },
+  {
+    "key": "streamline-stickies-color",
+    "name": "Stickies color icons",
+    "total": 200
+  },
+  {
+    "key": "fluent-color",
+    "name": "Fluent UI System Color Icons",
+    "total": 889
+  },
+  {
+    "key": "streamline-color",
+    "name": "Streamline color",
+    "total": 2
+  },
+  {
+    "key": "streamline-flex-color",
+    "name": "Flex color icons",
+    "total": 1
+  },
+  {
+    "key": "streamline-sharp-color",
+    "name": "Sharp color icons",
+    "total": 1
+  },
+  {
+    "key": "streamline-cyber-color",
+    "name": "Cyber color icons",
+    "total": 500
+  },
+  {
+    "key": "icon-park",
+    "name": "IconPark",
+    "total": 2658
+  },
+  {
+    "key": "marketeq",
+    "name": "Marketeq",
+    "total": 590
+  },
+  {
+    "key": "vscode-icons",
+    "name": "VSCode Icons",
+    "total": 1397
+  },
+  {
+    "key": "codicon",
+    "name": "Codicons",
+    "total": 497
+  },
+  {
+    "key": "material-icon-theme",
+    "name": "Material Icon Theme",
+    "total": 1106
+  },
+  {
+    "key": "file-icons",
+    "name": "File Icons",
+    "total": 930
+  },
+  {
+    "key": "devicon",
+    "name": "Devicon",
+    "total": 957
+  },
+  {
+    "key": "devicon-plain",
+    "name": "Devicon Plain",
+    "total": 700
+  },
+  {
+    "key": "catppuccin",
+    "name": "Catppuccin Icons",
+    "total": 656
+  },
+  {
+    "key": "skill-icons",
+    "name": "Skill Icons",
+    "total": 397
+  },
+  {
+    "key": "unjs",
+    "name": "UnJS Logos",
+    "total": 63
+  },
+  {
+    "key": "simple-icons",
+    "name": "Simple Icons",
+    "total": 3364
+  },
+  {
+    "key": "logos",
+    "name": "SVG Logos",
+    "total": 1837
+  },
+  {
+    "key": "streamline-logos",
+    "name": "Logos free icons",
+    "total": 1362
+  },
+  {
+    "key": "cib",
+    "name": "CoreUI Brands",
+    "total": 830
+  },
+  {
+    "key": "fa7-brands",
+    "name": "Font Awesome Brands",
+    "total": 548
+  },
+  {
+    "key": "bxl",
+    "name": "BoxIcons Logo",
+    "total": 155
+  },
+  {
+    "key": "nonicons",
+    "name": "Nonicons",
+    "total": 69
+  },
+  {
+    "key": "arcticons",
+    "name": "Arcticons",
+    "total": 13460
+  },
+  {
+    "key": "brandico",
+    "name": "Brandico",
+    "total": 45
+  },
+  {
+    "key": "entypo-social",
+    "name": "Entypo+ Social",
+    "total": 76
+  },
+  {
+    "key": "token",
+    "name": "Web3 Icons",
+    "total": 1746
+  },
+  {
+    "key": "token-branded",
+    "name": "Web3 Icons Branded",
+    "total": 2
+  },
+  {
+    "key": "cryptocurrency",
+    "name": "Cryptocurrency Icons",
+    "total": 483
+  },
+  {
+    "key": "cryptocurrency-color",
+    "name": "Cryptocurrency Color Icons",
+    "total": 483
+  },
+  {
+    "key": "openmoji",
+    "name": "OpenMoji",
+    "total": 4185
+  },
+  {
+    "key": "twemoji",
+    "name": "Twitter Emoji",
+    "total": 3668
+  },
+  {
+    "key": "noto",
+    "name": "Noto Emoji",
+    "total": 3710
+  },
+  {
+    "key": "fluent-emoji-flat",
+    "name": "Fluent Emoji Flat",
+    "total": 3145
+  },
+  {
+    "key": "fluent-emoji-high-contrast",
+    "name": "Fluent Emoji High Contrast",
+    "total": 1595
+  },
+  {
+    "key": "noto-v1",
+    "name": "Noto Emoji (v1)",
+    "total": 2162
+  },
+  {
+    "key": "emojione",
+    "name": "Emoji One (Colored)",
+    "total": 1834
+  },
+  {
+    "key": "emojione-monotone",
+    "name": "Emoji One (Monotone)",
+    "total": 1403
+  },
+  {
+    "key": "emojione-v1",
+    "name": "Emoji One (v1)",
+    "total": 1262
+  },
+  {
+    "key": "fxemoji",
+    "name": "Firefox OS Emoji",
+    "total": 1034
+  },
+  {
+    "key": "streamline-emojis",
+    "name": "Streamline Emojis",
+    "total": 787
+  },
+  {
+    "key": "circle-flags",
+    "name": "Circle Flags",
+    "total": 632
+  },
+  {
+    "key": "flag",
+    "name": "Flag Icons",
+    "total": 542
+  },
+  {
+    "key": "flagpack",
+    "name": "Flagpack",
+    "total": 255
+  },
+  {
+    "key": "cif",
+    "name": "CoreUI Flags",
+    "total": 199
+  },
+  {
+    "key": "gis",
+    "name": "Font-GIS",
+    "total": 367
+  },
+  {
+    "key": "map",
+    "name": "Map Icons",
+    "total": 167
+  },
+  {
+    "key": "geo",
+    "name": "GeoGlyphs",
+    "total": 30
+  },
+  {
+    "key": "game-icons",
+    "name": "Game Icons",
+    "total": 4123
+  },
+  {
+    "key": "fad",
+    "name": "FontAudio",
+    "total": 155
+  },
+  {
+    "key": "academicons",
+    "name": "Academicons",
+    "total": 158
+  },
+  {
+    "key": "wi",
+    "name": "Weather Icons",
+    "total": 219
+  },
+  {
+    "key": "meteocons",
+    "name": "Meteocons",
+    "total": 447
+  },
+  {
+    "key": "healthicons",
+    "name": "Health Icons",
+    "total": 2024
+  },
+  {
+    "key": "medical-icon",
+    "name": "Medical Icons",
+    "total": 144
+  },
+  {
+    "key": "covid",
+    "name": "Covid Icons",
+    "total": 142
+  },
+  {
+    "key": "la",
+    "name": "Line Awesome",
+    "total": 1544
+  },
+  {
+    "key": "eva",
+    "name": "Eva Icons",
+    "total": 490
+  },
+  {
+    "key": "dashicons",
+    "name": "Dashicons",
+    "total": 342
+  },
+  {
+    "key": "flat-color-icons",
+    "name": "Flat Color Icons",
+    "total": 329
+  },
+  {
+    "key": "entypo",
+    "name": "Entypo+",
+    "total": 321
+  },
+  {
+    "key": "foundation",
+    "name": "Foundation",
+    "total": 283
+  },
+  {
+    "key": "raphael",
+    "name": "Raphael",
+    "total": 266
+  },
+  {
+    "key": "icons8",
+    "name": "Icons8 Windows 10 Icons",
+    "total": 234
+  },
+  {
+    "key": "iwwa",
+    "name": "Innowatio Font",
+    "total": 105
+  },
+  {
+    "key": "gala",
+    "name": "Gala Icons",
+    "total": 51
+  },
+  {
+    "key": "heroicons-outline",
+    "name": "HeroIcons v1 Outline",
+    "total": 230
+  },
+  {
+    "key": "heroicons-solid",
+    "name": "HeroIcons v1 Solid",
+    "total": 230
+  },
+  {
+    "key": "fa6-solid",
+    "name": "Font Awesome 6 Solid",
+    "total": 1402
+  },
+  {
+    "key": "fa6-regular",
+    "name": "Font Awesome 6 Regular",
+    "total": 163
+  },
+  {
+    "key": "fa6-brands",
+    "name": "Font Awesome 6 Brands",
+    "total": 495
+  },
+  {
+    "key": "fa-solid",
+    "name": "Font Awesome 5 Solid",
+    "total": 1001
+  },
+  {
+    "key": "fa-regular",
+    "name": "Font Awesome 5 Regular",
+    "total": 151
+  },
+  {
+    "key": "fa-brands",
+    "name": "Font Awesome 5 Brands",
+    "total": 457
+  },
+  {
+    "key": "fa",
+    "name": "Font Awesome 4",
+    "total": 678
+  },
+  {
+    "key": "fluent-mdl2",
+    "name": "Fluent UI MDL2",
+    "total": 1735
+  },
+  {
+    "key": "fontisto",
+    "name": "Fontisto",
+    "total": 615
+  },
+  {
+    "key": "icomoon-free",
+    "name": "IcoMoon Free",
+    "total": 491
+  },
+  {
+    "key": "subway",
+    "name": "Subway Icon Set",
+    "total": 306
+  },
+  {
+    "key": "oi",
+    "name": "Open Iconic",
+    "total": 223
+  },
+  {
+    "key": "wpf",
+    "name": "Icons8 Windows 8 Icons",
+    "total": 200
+  },
+  {
+    "key": "simple-line-icons",
+    "name": "Simple line icons",
+    "total": 189
+  },
+  {
+    "key": "et",
+    "name": "Elegant",
+    "total": 100
+  },
+  {
+    "key": "el",
+    "name": "Elusive Icons",
+    "total": 304
+  },
+  {
+    "key": "vaadin",
+    "name": "Vaadin Icons",
+    "total": 636
+  },
+  {
+    "key": "grommet-icons",
+    "name": "Grommet Icons",
+    "total": 634
+  },
+  {
+    "key": "whh",
+    "name": "WebHostingHub Glyphs",
+    "total": 2125
+  },
+  {
+    "key": "si-glyph",
+    "name": "SmartIcons Glyph",
+    "total": 799
+  },
+  {
+    "key": "zmdi",
+    "name": "Material Design Iconic Font",
+    "total": 777
+  },
+  {
+    "key": "ls",
+    "name": "Ligature Symbols",
+    "total": 348
+  },
+  {
+    "key": "bpmn",
+    "name": "BPMN",
+    "total": 112
+  },
+  {
+    "key": "flat-ui",
+    "name": "Flat UI Icons",
+    "total": 100
+  },
+  {
+    "key": "vs",
+    "name": "Vesper Icons",
+    "total": 159
+  },
+  {
+    "key": "topcoat",
+    "name": "TopCoat Icons",
+    "total": 89
+  },
+  {
+    "key": "il",
+    "name": "Icalicons",
+    "total": 84
+  },
+  {
+    "key": "websymbol",
+    "name": "Web Symbols Liga",
+    "total": 85
+  },
+  {
+    "key": "fontelico",
+    "name": "Fontelico",
+    "total": 34
+  },
+  {
+    "key": "feather",
+    "name": "Feather Icons",
+    "total": 286
+  },
+  {
+    "key": "mono-icons",
+    "name": "Mono Icons",
+    "total": 180
+  },
+  {
+    "key": "pepicons",
+    "name": "Pepicons",
+    "total": 428
+  },
+  {
+    "key": "fluent-emoji",
+    "name": "Fluent Emoji",
+    "total": 3126
+  }
+]

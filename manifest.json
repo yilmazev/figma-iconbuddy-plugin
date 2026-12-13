@@ -1,0 +1,15 @@
+{
+  "name": "IconBuddy",
+  "id": "iconbuddy-figma-plugin-dev",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "index.html",
+  "editorType": ["figma", "figjam"],
+  "networkAccess": {
+    "allowedDomains": [
+      "https://*.algolia.net",
+      "https://files.svgcdn.io"
+    ],
+    "reasoning": "Search icons via Algolia and download SVG assets from Iconbuddy CDN."
+  }
+}

@@ -11,6 +11,10 @@ import {
   toggleFavoriteLibrary
 } from "../lib/favorites"
 import {
+  markDownloadedLibrary,
+  syncDownloadedLibrariesFromIdb
+} from "../lib/downloadedLibraries"
+import {
   readHiddenLibraries,
   toggleHiddenLibrary
 } from "../lib/hiddenLibraries"
@@ -30,19 +34,23 @@ import {
   getCollectionMeta,
   getStoredIcon,
   isCollectionDownloaded,
-  listDownloadedCollectionIds
+  listDownloadedCollectionIds,
+  listDownloadedCollectionIdsFromIdb
 } from "../lib/offline/storage"
 import {
   buildIconStyleTabs,
-  getIconStyleKey,
+  createIconStyleContext,
+  iconMatchesStyleTab,
   pickDefaultStyleTab,
   shouldShowIconStyleTabs,
-  type IconStyleKey,
-  type IconStyleTab
+  type IconStyleTab,
+  type IconStyleTabKey
 } from "../lib/iconStyleVariants"
 import { compileSearchQuery, scoreSearchMatch } from "../lib/searchText"
 import type { Collection, IconHit } from "../types/icon"
 import ActiveDownloadsMenu from "./components/ActiveDownloadsMenu"
+import FavoriteButton from "./components/FavoriteButton"
+import HideLibraryButton from "./components/HideLibraryButton"
 import IconGrid from "./components/IconGrid"
 import IconStyleTabs from "./components/IconStyleTabs"
 import LibraryBrowseBar from "./components/LibraryBrowseBar"
@@ -99,7 +107,7 @@ export default function App() {
   const [hiddenKeys, setHiddenKeys] = useState<string[]>(() => readHiddenLibraries())
   const [browseView, setBrowseView] = useState<LibraryBrowseView>("default")
   const [idbAvailable] = useState(() => isIndexedDbAvailable())
-  const [iconStyleTab, setIconStyleTab] = useState<IconStyleKey>("default")
+  const [iconStyleTab, setIconStyleTab] = useState<IconStyleTabKey>("default")
   const iconScrollRef = useRef<HTMLDivElement>(null)
   const lastStyleCollectionRef = useRef<string | null>(null)
 
@@ -127,18 +135,20 @@ export default function App() {
     : null
 
   const refreshDownloadedKeys = useCallback(async () => {
-    if (!idbAvailable) {
-      setDownloadedKeys([])
-      return
-    }
     const ids = await listDownloadedCollectionIds()
     setDownloadedKeys(ids)
     setLibraryListKey((k) => k + 1)
-  }, [idbAvailable])
+  }, [])
 
   useEffect(() => {
-    void refreshDownloadedKeys()
-  }, [refreshDownloadedKeys])
+    void (async () => {
+      if (idbAvailable) {
+        const idbKeys = await listDownloadedCollectionIdsFromIdb()
+        await syncDownloadedLibrariesFromIdb(idbKeys)
+      }
+      await refreshDownloadedKeys()
+    })()
+  }, [idbAvailable, refreshDownloadedKeys])
 
   useEffect(() => {
     return onLibraryDownloadSettled(() => {
@@ -218,10 +228,20 @@ export default function App() {
     setPage(0)
   }, [debouncedQuery, selectedCollectionId, iconStyleTab])
 
+  const librarySlugs = useMemo(
+    () => (libraryIcons?.length ? libraryIcons.map((hit) => hit.slug) : []),
+    [libraryIcons]
+  )
+
+  const iconStyleContext = useMemo(
+    () => (librarySlugs.length ? createIconStyleContext(librarySlugs) : undefined),
+    [librarySlugs]
+  )
+
   const iconStyleTabs = useMemo(() => {
-    if (!libraryIcons?.length) return EMPTY_STYLE_TABS
-    return buildIconStyleTabs(libraryIcons.map((hit) => hit.slug))
-  }, [libraryIcons])
+    if (!librarySlugs.length) return EMPTY_STYLE_TABS
+    return buildIconStyleTabs(librarySlugs)
+  }, [librarySlugs])
 
   const showIconStyleTabs = shouldShowIconStyleTabs(iconStyleTabs)
 
@@ -286,7 +306,9 @@ export default function App() {
     void ensureLibraryDownload(collectionId, collectionName)
       .then((icons) => {
         setLibraryIcons(icons)
+        if (icons.length > 0) markDownloadedLibrary(collectionId)
         void refreshSavedStatus(collectionId)
+        void refreshDownloadedKeys()
       })
       .catch((error) => {
         if (error instanceof DOMException && error.name === "AbortError") {
@@ -309,7 +331,7 @@ export default function App() {
     if (!libraryIcons) return []
     const byStyle =
       showIconStyleTabs
-        ? libraryIcons.filter((hit) => getIconStyleKey(hit.slug) === iconStyleTab)
+        ? libraryIcons.filter((hit) => iconMatchesStyleTab(hit.slug, iconStyleTab, iconStyleContext))
         : libraryIcons
     if (!iconSearchCompiled.raw) {
       return [...byStyle].sort((a, b) => a.title.localeCompare(b.title, "en"))
@@ -323,7 +345,7 @@ export default function App() {
       if (sb !== sa) return sb - sa
       return a.title.localeCompare(b.title, "en")
     })
-  }, [libraryIcons, debouncedQuery, iconSearchCompiled, showIconStyleTabs, iconStyleTab])
+  }, [libraryIcons, debouncedQuery, iconSearchCompiled, showIconStyleTabs, iconStyleTab, iconStyleContext])
 
   const nbPages = Math.ceil(filteredIcons.length / HITS_PER_PAGE)
 
@@ -355,6 +377,7 @@ export default function App() {
     setDebouncedQuery("")
     setLibraryIcons(null)
     setPage(0)
+    void refreshDownloadedKeys()
   }
 
   const showLibraryPanel = inLibraryBrowse
@@ -366,26 +389,41 @@ export default function App() {
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 p-3">
-      <header className="flex min-w-0 items-center gap-2">
-        {inLibraryBrowse && (
-          <button
-            type="button"
-            aria-label="Back to libraries"
-            onClick={handleBackFromLibrary}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-300 transition-colors hover:bg-white/10 hover:text-white"
-          >
-            <IconSlot icon={IconArrowLeft} size={20} />
-          </button>
-        )}
-        <h1 className="min-w-0 flex-1 truncate text-base font-semibold tracking-tight text-white">
+      <header className="relative flex min-h-8 items-center justify-center">
+        {inLibraryBrowse ? (
+          <div className="absolute left-0 top-1/2 flex -translate-y-1/2 items-center">
+            <button
+              type="button"
+              aria-label="Back to libraries"
+              onClick={handleBackFromLibrary}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-neutral-300 transition-colors hover:bg-white/10 hover:text-white"
+            >
+              <IconSlot icon={IconArrowLeft} size={20} />
+            </button>
+          </div>
+        ) : null}
+        <h1 className="w-full truncate px-16 text-center text-base font-semibold tracking-tight text-white">
           {inLibraryBrowse && selectedCollection ? selectedCollection.name : "IconBuddy"}
         </h1>
-        {!inLibraryBrowse && (
-          <ActiveDownloadsMenu
-            jobs={activeDownloads}
-            progress={aggregateDownloadProgress}
-            onCancel={handleCancelDownload}
-          />
+        {inLibraryBrowse && selectedCollection ? (
+          <div className="absolute right-0 top-1/2 flex -translate-y-1/2 items-center">
+            <FavoriteButton
+              active={favoriteKeys.includes(selectedCollection.key)}
+              onToggle={() => handleToggleFavorite(selectedCollection.key)}
+            />
+            <HideLibraryButton
+              hidden={hiddenKeys.includes(selectedCollection.key)}
+              onToggle={() => handleToggleHidden(selectedCollection.key)}
+            />
+          </div>
+        ) : (
+          <div className="absolute right-0 top-1/2 -translate-y-1/2">
+            <ActiveDownloadsMenu
+              jobs={activeDownloads}
+              progress={aggregateDownloadProgress}
+              onCancel={handleCancelDownload}
+            />
+          </div>
         )}
       </header>
 
@@ -401,15 +439,10 @@ export default function App() {
           <div className="flex flex-col gap-3 pb-2">
             {selectedCollection && (
               <LibraryBrowseBar
-                collectionName={selectedCollection.name}
                 libraryLoading={libraryLoading}
                 libraryLoadProgress={libraryLoadProgress}
                 savedLocally={savedLocally}
                 savedCount={savedCount}
-                favorited={favoriteKeys.includes(selectedCollection.key)}
-                hidden={hiddenKeys.includes(selectedCollection.key)}
-                onToggleFavorite={() => handleToggleFavorite(selectedCollection.key)}
-                onToggleHidden={() => handleToggleHidden(selectedCollection.key)}
               />
             )}
             {libraryLoadError && (
@@ -425,6 +458,7 @@ export default function App() {
             <IconGrid
               hits={displayedHits}
               loading={gridLoading}
+              loadingMessage="Loading library…"
               emptyMessage={
                 gridEmpty
                   ? debouncedQuery

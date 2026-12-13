@@ -1,3 +1,4 @@
+import { readAllDownloadedLibraryKeys, unmarkDownloadedLibrary } from "../downloadedLibraries"
 import type { IconHit, OfflineCollectionMeta, StoredIconRecord } from "../../types/icon"
 import {
   IDB_STORES,
@@ -64,9 +65,14 @@ export async function isCollectionDownloaded(collectionId: string): Promise<bool
   return Boolean(meta && meta.iconCount > 0)
 }
 
-export async function listDownloadedCollectionIds(): Promise<string[]> {
+export async function listDownloadedCollectionIdsFromIdb(): Promise<string[]> {
   const all = await listDownloadedCollectionMeta()
   return all.map((m) => m.collectionId)
+}
+
+export async function listDownloadedCollectionIds(): Promise<string[]> {
+  const idbKeys = await listDownloadedCollectionIdsFromIdb()
+  return readAllDownloadedLibraryKeys(idbKeys)
 }
 
 export async function listDownloadedCollectionMeta(): Promise<OfflineCollectionMeta[]> {
@@ -93,6 +99,7 @@ export async function getAllStoredIcons(): Promise<IconHit[]> {
 }
 
 export async function clearCollectionOffline(collectionId: string): Promise<void> {
+  unmarkDownloadedLibrary(collectionId)
   await withIdb(undefined, async () => {
     await idbClearCollectionIcons(collectionId)
     await idbPut(IDB_STORES.meta, {

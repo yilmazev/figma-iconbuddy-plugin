@@ -83,6 +83,13 @@ export default function LibrarySection({
   if (singleTitle) {
     return (
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto pb-4">
+        {favorites.length === 0 && (
+          <p className="py-8 text-center text-sm text-neutral-500">
+            {singleTitle === "Downloaded"
+              ? "No downloaded libraries yet. Open a library and wait for it to finish saving."
+              : `No libraries in ${singleTitle.toLowerCase()}.`}
+          </p>
+        )}
         <LibraryList
           title={singleTitle}
           items={favorites}

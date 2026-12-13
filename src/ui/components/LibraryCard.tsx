@@ -75,13 +75,15 @@ export default function LibraryCard({
           onClick={() => onSelectCollection(collection.key)}
           className="min-w-0 flex-1 text-left"
         >
-          <span className="block truncate text-sm font-medium text-white">{collection.name}</span>
-          <span className="mt-0.5 flex items-center gap-1.5 text-xs text-neutral-500">
+          <div className="flex min-w-0 items-center gap-2">
+            <span className="truncate text-sm font-medium text-white">{collection.name}</span>
             {offline && (
-              <span className="rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400">
+              <span className="shrink-0 rounded-md bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-medium text-emerald-400">
                 Downloaded
               </span>
             )}
+          </div>
+          <span className="mt-0.5 block text-xs text-neutral-500">
             {collection.total.toLocaleString()}
           </span>
         </button>

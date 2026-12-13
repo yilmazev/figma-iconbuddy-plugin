@@ -1,3 +1,4 @@
+import { markDownloadedLibrary } from "../downloadedLibraries"
 import type { IconHit, StoredIconRecord } from "../../types/icon"
 import { iconRecordId, isIndexedDbAvailable } from "./db"
 import { clearCollectionOffline, saveCollectionMeta, saveIconRecord } from "./storage"
@@ -64,6 +65,8 @@ export async function persistCollectionToOffline(options: {
     iconCount: ready.length,
     downloadedAt: Date.now()
   })
+
+  markDownloadedLibrary(collectionId)
 
   return ready.length
 }

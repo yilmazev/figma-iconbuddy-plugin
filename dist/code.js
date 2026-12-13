@@ -1,213 +1,249 @@
-function x(n) {
-  return "fills" in n;
+function V(e) {
+  return "fills" in e;
 }
-function R(n) {
-  const e = [], t = (o) => {
-    if (x(o) && e.push(o), "children" in o)
-      for (const r of o.children) t(r);
+function L(e) {
+  const t = [], n = (r) => {
+    if (V(r) && t.push(r), "children" in r)
+      for (const o of r.children) n(o);
   };
-  return t(n), e;
+  return n(e), t;
 }
-function p(n) {
-  return JSON.parse(JSON.stringify(n));
+function p(e) {
+  return JSON.parse(JSON.stringify(e));
 }
-function v(n) {
-  return n.some((e) => e.visible !== !1 && (e.type === "SOLID" || e.type === "GRADIENT_LINEAR"));
+function T(e) {
+  return e.some((t) => t.visible !== !1 && (t.type === "SOLID" || t.type === "GRADIENT_LINEAR"));
 }
-function C(n) {
-  return n === figma.mixed ? [] : [...n];
+function k(e) {
+  return e === figma.mixed ? [] : [...e];
 }
-function T(n) {
-  const e = R(n);
-  for (const t of e) {
-    const o = C(t.fills);
-    if (v(o))
+function b(e) {
+  const t = L(e);
+  for (const n of t) {
+    const r = k(n.fills);
+    if (T(r))
       return {
-        fills: p(o),
-        strokes: p(C(t.strokes)),
-        strokeWeight: typeof t.strokeWeight == "number" ? t.strokeWeight : 1,
-        strokeAlign: t.strokeAlign
+        fills: p(r),
+        strokes: p(k(n.strokes)),
+        strokeWeight: typeof n.strokeWeight == "number" ? n.strokeWeight : 1,
+        strokeAlign: n.strokeAlign
       };
   }
-  for (const t of e) {
-    const o = C(t.strokes);
-    if (v(o))
+  for (const n of t) {
+    const r = k(n.strokes);
+    if (T(r))
       return {
         fills: [],
-        strokes: p(o),
-        strokeWeight: typeof t.strokeWeight == "number" ? t.strokeWeight : 1,
-        strokeAlign: t.strokeAlign
+        strokes: p(r),
+        strokeWeight: typeof n.strokeWeight == "number" ? n.strokeWeight : 1,
+        strokeAlign: n.strokeAlign
       };
   }
   return null;
 }
-function M(n, e) {
-  for (const t of R(n))
-    e.fills.length > 0 && (t.fills = p(e.fills)), e.strokes.length > 0 && (t.strokes = p(e.strokes), t.strokeWeight = e.strokeWeight, t.strokeAlign = e.strokeAlign);
+function _(e, t) {
+  for (const n of L(e))
+    t.fills.length > 0 && (n.fills = p(t.fills)), t.strokes.length > 0 && (n.strokes = p(t.strokes), n.strokeWeight = t.strokeWeight, n.strokeAlign = t.strokeAlign);
 }
-function I(n) {
-  return String(n ?? "").trim().toLowerCase().replace(/[_\s]+/g, "-").replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+function w(e) {
+  return String(e ?? "").trim().toLowerCase().replace(/[_\s]+/g, "-").replace(/[^a-z0-9-]/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
 }
-const f = "Icons", A = "icon", d = 24, h = 16;
-function N(n) {
-  return `${A}=${n}`;
+const c = "Icons", S = "icon", y = 24, g = 16;
+function N(e) {
+  return `${S}=${e}`;
 }
-function l(n) {
-  const e = n.variantProperties?.[A];
-  if (typeof e == "string") return e;
-  const t = `${A}=`;
-  return n.name.startsWith(t) ? n.name.slice(t.length) : n.name && n.name !== "null" ? n.name : null;
+function u(e) {
+  const t = e.variantProperties?.[S];
+  if (typeof t == "string") return t;
+  const n = `${S}=`;
+  return e.name.startsWith(n) ? e.name.slice(n.length) : e.name && e.name !== "null" ? e.name : null;
 }
-function W() {
+function q() {
   return figma.root.findAll(
-    (e) => e.type === "COMPONENT_SET" && e.name === f
+    (t) => t.type === "COMPONENT_SET" && t.name === c
   )[0] ?? null;
 }
-function _() {
+function $() {
   return figma.root.findAll(
-    (e) => e.type === "FRAME" && e.name === f
+    (t) => t.type === "FRAME" && t.name === c
   )[0] ?? null;
 }
-function k(n) {
-  n.layoutMode = "HORIZONTAL", n.layoutWrap = "WRAP", n.primaryAxisSizingMode = "AUTO", n.counterAxisSizingMode = "AUTO", n.itemSpacing = h, n.paddingLeft = h, n.paddingRight = h, n.paddingTop = h, n.paddingBottom = h;
+function P(e) {
+  e.layoutMode = "HORIZONTAL", e.layoutWrap = "WRAP", e.primaryAxisSizingMode = "AUTO", e.counterAxisSizingMode = "AUTO", e.itemSpacing = g, e.paddingLeft = g, e.paddingRight = g, e.paddingTop = g, e.paddingBottom = g;
 }
-function V(n) {
-  for (const e of n) {
-    const t = l(e);
-    t && (e.name = N(t));
+function D(e) {
+  for (const t of e) {
+    const n = u(t);
+    n && (t.name = N(n));
   }
-}
-function b() {
-  const n = _(), e = n ? n.children.filter((i) => i.type === "COMPONENT") : [], t = figma.root.findAll(
-    (i) => i.type === "COMPONENT" && i.name === f
-  )[0], o = t ? t.children.filter((i) => i.type === "COMPONENT") : [], r = [...e, ...o];
-  return V(r), r;
-}
-function L(n) {
-  if (n.length === 0) return null;
-  const e = _(), t = e?.parent ?? figma.currentPage, o = e ? t.children.indexOf(e) : t.children.length, r = figma.combineAsVariants(n, t, o);
-  r.name = f, k(r), e?.remove();
-  const i = figma.root.findAll(
-    (s) => s.type === "COMPONENT" && s.name === f
-  )[0];
-  return i && i !== r && i.parent && i.remove(), r;
-}
-function S(n) {
-  for (const e of figma.root.findAll())
-    if (e.id !== n.id) {
-      if (e.type === "COMPONENT" && e.name === f) {
-        e.remove();
-        continue;
-      }
-      e.type === "FRAME" && e.name === f && e.remove();
-    }
 }
 function U() {
-  const n = W();
-  if (n)
-    return k(n), S(n), n;
-  const e = b();
+  const e = $(), t = e ? e.children.filter((s) => s.type === "COMPONENT") : [], n = figma.root.findAll(
+    (s) => s.type === "COMPONENT" && s.name === c
+  )[0], r = n ? n.children.filter((s) => s.type === "COMPONENT") : [], o = [...t, ...r];
+  return D(o), o;
+}
+function z(e) {
   if (e.length === 0) return null;
-  const t = L(e);
-  return t && S(t), t;
+  const t = $(), n = t?.parent ?? figma.currentPage, r = t ? n.children.indexOf(t) : n.children.length, o = figma.combineAsVariants(e, n, r);
+  o.name = c, P(o), t?.remove();
+  const s = figma.root.findAll(
+    (i) => i.type === "COMPONENT" && i.name === c
+  )[0];
+  return s && s !== o && s.parent && s.remove(), o;
 }
-function z(n, e) {
-  if (!("resize" in n)) return;
-  const t = n.width, o = n.height;
-  if (t <= 0 || o <= 0) return;
-  const r = Math.min(e / t, e / o);
-  n.resize(t * r, o * r), n.x = (e - n.width) / 2, n.y = (e - n.height) / 2;
+function E(e) {
+  for (const t of figma.root.findAll())
+    if (t.id !== e.id) {
+      if (t.type === "COMPONENT" && t.name === c) {
+        t.remove();
+        continue;
+      }
+      t.type === "FRAME" && t.name === c && t.remove();
+    }
 }
-function O(n, e) {
-  const t = figma.createNodeFromSvg(n), o = figma.createFrame();
-  o.resize(d, d), o.clipsContent = !0, o.fills = [], o.appendChild(t), z(t, d);
-  const r = figma.createComponentFromNode(o);
-  return r.name = N(e), r.resize(d, d), r;
+function G() {
+  const e = q();
+  if (e)
+    return P(e), E(e), e;
+  const t = U();
+  if (t.length === 0) return null;
+  const n = z(t);
+  return n && E(n), n;
 }
-function G(n, e) {
-  for (const t of [...n.children])
-    t.remove();
-  for (const t of [...e.children])
-    n.appendChild(t.clone());
-  n.resize(e.width, e.height), e.remove();
+function B(e, t) {
+  if (!("resize" in e)) return;
+  const n = e.width, r = e.height;
+  if (n <= 0 || r <= 0) return;
+  const o = Math.min(t / n, t / r);
+  e.resize(n * o, r * o), e.x = (t - e.width) / 2, e.y = (t - e.height) / 2;
 }
-function w(n, e) {
-  const t = n.children.filter(
-    (r) => r.type === "COMPONENT" && r !== e
+function A(e, t) {
+  const n = figma.createNodeFromSvg(e), r = figma.createFrame();
+  r.resize(y, y), r.clipsContent = !0, r.fills = [], r.appendChild(n), B(n, y);
+  const o = figma.createComponentFromNode(r);
+  return o.name = N(t), o.resize(y, y), o;
+}
+function J(e, t) {
+  for (const n of [...e.children])
+    n.remove();
+  for (const n of [...t.children])
+    e.appendChild(n.clone());
+  e.resize(t.width, t.height), t.remove();
+}
+function R(e, t) {
+  const n = e.children.filter(
+    (o) => o.type === "COMPONENT" && o !== t
   );
-  return t.length === 0 ? null : [...t].sort((r, i) => {
-    const s = l(r) ?? r.name, c = l(i) ?? i.name;
-    return s.localeCompare(c, "en");
+  return n.length === 0 ? null : [...n].sort((o, s) => {
+    const i = u(o) ?? o.name, a = u(s) ?? s.name;
+    return i.localeCompare(a, "en");
   })[0] ?? null;
 }
-function D(n, e) {
-  const t = N(e);
-  for (const o of n.children)
-    if (o.type === "COMPONENT" && (o.name === t || l(o) === e))
-      return o;
+function K(e, t) {
+  const n = N(t);
+  for (const r of e.children)
+    if (r.type === "COMPONENT" && (r.name === n || u(r) === t))
+      return r;
 }
-function J(n) {
-  [...n.children.filter(
-    (o) => o.type === "COMPONENT"
-  )].sort((o, r) => {
-    const i = l(o) ?? o.name, s = l(r) ?? r.name;
-    return i.localeCompare(s, "en");
-  }).forEach((o, r) => {
-    n.insertChild(r, o);
+function Z(e) {
+  [...e.children.filter(
+    (r) => r.type === "COMPONENT"
+  )].sort((r, o) => {
+    const s = u(r) ?? r.name, i = u(o) ?? o.name;
+    return s.localeCompare(i, "en");
+  }).forEach((r, o) => {
+    e.insertChild(o, r);
   });
 }
-async function Z(n, e) {
-  const t = `https://files.svgcdn.io/${encodeURIComponent(n)}/${encodeURIComponent(e)}.svg`, o = await fetch(t);
-  if (!o.ok)
-    throw new Error(`SVG fetch failed (${o.status})`);
-  return o.text();
+async function H(e, t) {
+  const n = `https://files.svgcdn.io/${encodeURIComponent(e)}/${encodeURIComponent(t)}.svg`, r = await fetch(n);
+  if (!r.ok)
+    throw new Error(`SVG fetch failed (${r.status})`);
+  return r.text();
 }
-async function B(n) {
-  const { collectionId: e, slug: t, title: o, svgContent: r } = n, i = I(o) || I(t) || t || "icon", s = r ?? await Z(e, t);
-  let c = U(), u;
-  if (c) {
-    const m = w(c), y = m ? T(m) : null, a = D(c, i);
-    if (a) {
-      const g = w(c, a) ?? a, P = T(g) ?? y, E = O(s, i);
-      P && M(E, P), G(a, E), a.name = N(i), u = a;
+async function Y(e) {
+  const { collectionId: t, slug: n, title: r, svgContent: o } = e, s = w(r) || w(n) || n || "icon", i = o ?? await H(t, n);
+  let a = G(), f;
+  if (a) {
+    const d = R(a), I = d ? b(d) : null, l = K(a, s);
+    if (l) {
+      const m = R(a, l) ?? l, v = b(m) ?? I, M = A(i, s);
+      v && _(M, v), J(l, M), l.name = N(s), f = l;
     } else {
-      const g = O(s, i);
-      y && M(g, y), c.appendChild(g), u = g;
+      const m = A(i, s);
+      I && _(m, I), a.appendChild(m), f = m;
     }
   } else {
-    const m = O(s, i);
-    c = figma.combineAsVariants([m], figma.currentPage), c.name = f, k(c), u = m;
+    const d = A(i, s);
+    a = figma.combineAsVariants([d], figma.currentPage), a.name = c, P(a), f = d;
   }
-  return J(c), S(c), figma.currentPage.selection = [u], figma.viewport.scrollAndZoomIntoView([c]), u;
+  return Z(a), E(a), figma.currentPage.selection = [f], figma.viewport.scrollAndZoomIntoView([a]), f;
 }
-const $ = {
+const x = {
   success: "✅",
   error: "❌"
 };
-function H(n, e = 3e3) {
-  figma.notify(`${n} ${$.success}`, { timeout: e });
+function j(e, t = 3e3) {
+  figma.notify(`${e} ${x.success}`, { timeout: t });
 }
-function F(n, e = 5e3) {
-  figma.notify(`${n} ${$.error}`, { error: !0, timeout: e });
+function F(e, t = 5e3) {
+  figma.notify(`${e} ${x.error}`, { error: !0, timeout: t });
 }
+const W = "iconbuddy_downloaded_libraries";
 figma.showUI(__html__, { width: 420, height: 720 });
-figma.ui.onmessage = async (n) => {
-  if (!n || n.type !== "insert-icon" || !n.payload) return;
-  const { collectionId: e, slug: t, title: o, svgContent: r } = n.payload;
-  if (!e || !t) {
+async function O() {
+  const e = await figma.clientStorage.getAsync(W);
+  return Array.isArray(e) ? e.filter((t) => typeof t == "string") : [];
+}
+async function C(e) {
+  await figma.clientStorage.setAsync(W, e);
+}
+function h(e, t) {
+  figma.ui.postMessage({
+    type: "downloaded-libraries",
+    requestId: e,
+    keys: t
+  });
+}
+figma.ui.onmessage = async (e) => {
+  if (!e?.type) return;
+  if (e.type === "get-downloaded-libraries" && e.requestId) {
+    const i = await O();
+    h(e.requestId, i);
+    return;
+  }
+  if (e.type === "mark-downloaded-library" && e.requestId && e.key) {
+    const i = await O(), a = [e.key, ...i.filter((f) => f !== e.key)];
+    await C(a), h(e.requestId, a);
+    return;
+  }
+  if (e.type === "unmark-downloaded-library" && e.requestId && e.key) {
+    const i = (await O()).filter((a) => a !== e.key);
+    await C(i), h(e.requestId, i);
+    return;
+  }
+  if (e.type === "sync-downloaded-libraries" && e.requestId && Array.isArray(e.keys)) {
+    const i = e.keys.filter((a) => typeof a == "string");
+    await C(i), h(e.requestId, i);
+    return;
+  }
+  if (e.type !== "insert-icon" || !e.payload) return;
+  const { collectionId: t, slug: n, title: r, svgContent: o } = e.payload;
+  if (!t || !n) {
     F("Missing icon data", 4e3);
     return;
   }
-  const i = I(o || t) || t;
+  const s = w(r || n) || n;
   try {
-    await B({
-      collectionId: e,
-      slug: t,
-      title: o || t,
-      svgContent: r
-    }), H(`“${i}” added to Icons`);
-  } catch (s) {
-    const c = s instanceof Error ? s.message : String(s);
-    console.error("insert-icon error", s), F(`Could not add icon: ${c}`);
+    await Y({
+      collectionId: t,
+      slug: n,
+      title: r || n,
+      svgContent: o
+    }), j(`“${s}” added to Icons`);
+  } catch (i) {
+    const a = i instanceof Error ? i.message : String(i);
+    console.error("insert-icon error", i), F(`Could not add icon: ${a}`);
   }
 };

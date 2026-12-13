@@ -5,6 +5,7 @@ import { iconPreviewSrc } from "../../lib/iconPreview"
 type IconGridProps = {
   hits: IconHit[]
   loading?: boolean
+  loadingMessage?: string
   emptyMessage?: string
   onSelect: (hit: IconHit) => void
   onLoadMore?: () => void
@@ -16,6 +17,7 @@ type IconGridProps = {
 export default function IconGrid({
   hits,
   loading,
+  loadingMessage = "Searching…",
   emptyMessage,
   onSelect,
   onLoadMore,
@@ -46,7 +48,7 @@ export default function IconGrid({
   }, [hasMore, onLoadMore, loading, loadingMore, scrollRootRef, hits.length])
 
   if (loading) {
-    return <p className="py-6 text-center text-sm text-neutral-500">Searching…</p>
+    return <p className="py-6 text-center text-sm text-neutral-500">{loadingMessage}</p>
   }
 
   if (hits.length === 0) {

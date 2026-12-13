@@ -18,6 +18,11 @@ export function getSessionLibraryIcons(collectionId: string): IconHit[] | undefi
   return sessionSvgCache.get(collectionId)
 }
 
+export function setSessionLibraryIcons(collectionId: string, icons: IconHit[]): void {
+  sessionSvgCache.set(collectionId, icons)
+  collectionIconCache.set(collectionId, icons)
+}
+
 async function mapPool<T, R>(
   items: T[],
   concurrency: number,
@@ -97,6 +102,12 @@ export async function loadLibrarySessionWithSvgs(options: {
       })
   })
   if (signal?.aborted) throw new DOMException("Aborted", "AbortError")
+
+  if (listed.length > 0 && listed.every((hit) => Boolean(hit.svgContent))) {
+    sessionSvgCache.set(collectionId, listed)
+    onProgress?.({ phase: "fetching", current: listed.length, total: listed.length })
+    return listed
+  }
 
   const total = listed.length
   onProgress?.({ phase: "fetching", current: 0, total })

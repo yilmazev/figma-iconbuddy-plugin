@@ -1,10 +1,9 @@
 import type { IconHit, SearchResult } from "../types/icon"
-import { browseCollectionIcons } from "./algolia"
+import { fetchAllCollectionIconsFromIconBuddy } from "./iconbuddyScrape"
 import { svgUrl } from "./iconUrl"
 import { matchesIconQuery, paginateIconHits } from "./offline/search"
 import { getIconsForCollection, isCollectionDownloaded } from "./offline/storage"
 
-const LIST_PAGE_SIZE = 200
 const SVG_CONCURRENCY = 10
 
 const collectionIconCache = new Map<string, IconHit[]>()
@@ -40,7 +39,13 @@ async function mapPool<T, R>(
   return results
 }
 
-export async function fetchAllCollectionIcons(collectionId: string): Promise<IconHit[]> {
+export async function fetchAllCollectionIcons(
+  collectionId: string,
+  options?: {
+    signal?: AbortSignal
+    onListingProgress?: (loaded: number, expected?: number) => void
+  }
+): Promise<IconHit[]> {
   const cached = collectionIconCache.get(collectionId)
   if (cached) return cached
 
@@ -50,20 +55,11 @@ export async function fetchAllCollectionIcons(collectionId: string): Promise<Ico
     return icons
   }
 
-  const first = await browseCollectionIcons({
+  const all = await fetchAllCollectionIconsFromIconBuddy({
     collectionId,
-    page: 0,
-    hitsPerPage: LIST_PAGE_SIZE
+    signal: options?.signal,
+    onListingProgress: options?.onListingProgress
   })
-  const all = [...first.hits]
-  for (let page = 1; page < first.nbPages; page++) {
-    const next = await browseCollectionIcons({
-      collectionId,
-      page,
-      hitsPerPage: LIST_PAGE_SIZE
-    })
-    all.push(...next.hits)
-  }
   collectionIconCache.set(collectionId, all)
   return all
 }
@@ -85,7 +81,10 @@ export async function loadLibrarySessionWithSvgs(options: {
     return existing
   }
 
-  const listed = await fetchAllCollectionIcons(collectionId)
+  const listed = await fetchAllCollectionIcons(collectionId, {
+    signal,
+    onListingProgress: (loaded, expected) => onProgress?.(loaded, expected ?? loaded)
+  })
   if (signal?.aborted) throw new DOMException("Aborted", "AbortError")
 
   const total = listed.length

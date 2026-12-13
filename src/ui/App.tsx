@@ -15,6 +15,7 @@ import {
   toggleHiddenLibrary
 } from "../lib/hiddenLibraries"
 import { matchesIconQuery } from "../lib/offline/search"
+import { compileSearchQuery, scoreSearchMatch } from "../lib/searchText"
 import {
   clearCollectionIconCache,
   loadLibrarySessionWithSvgs
@@ -210,12 +211,26 @@ export default function App() {
     return () => controller.abort()
   }, [selectedCollectionId, browseMode])
 
+  const iconSearchCompiled = useMemo(
+    () => compileSearchQuery(debouncedQuery),
+    [debouncedQuery]
+  )
+
   const filteredIcons = useMemo(() => {
     if (!libraryIcons) return []
-    const q = debouncedQuery.trim()
-    const pool = q ? libraryIcons.filter((hit) => matchesIconQuery(hit, debouncedQuery)) : libraryIcons
-    return [...pool].sort((a, b) => a.title.localeCompare(b.title, "en"))
-  }, [libraryIcons, debouncedQuery])
+    if (!iconSearchCompiled.raw) {
+      return [...libraryIcons].sort((a, b) => a.title.localeCompare(b.title, "en"))
+    }
+    const pool = libraryIcons.filter((hit) => matchesIconQuery(hit, debouncedQuery))
+    return pool.sort((a, b) => {
+      const hayA = `${a.title} ${a.slug} ${a.collection}`
+      const hayB = `${b.title} ${b.slug} ${b.collection}`
+      const sa = scoreSearchMatch(hayA, iconSearchCompiled)
+      const sb = scoreSearchMatch(hayB, iconSearchCompiled)
+      if (sb !== sa) return sb - sa
+      return a.title.localeCompare(b.title, "en")
+    })
+  }, [libraryIcons, debouncedQuery, iconSearchCompiled])
 
   const nbPages = Math.ceil(filteredIcons.length / HITS_PER_PAGE)
 

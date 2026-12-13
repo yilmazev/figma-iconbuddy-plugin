@@ -68,6 +68,6 @@ npm run lint
 npm run build
 ```
 
-**Network access** (see [`manifest.json`](manifest.json)): Algolia search API and `files.svgcdn.io` for icon SVGs.
+**Network access** (see [`manifest.json`](manifest.json)): Algolia search API, `iconbuddy.com` collection listing pages (full library catalog), and `files.svgcdn.io` for icon SVGs.
 
 UI icons are local SVGs imported with [vite-plugin-svgr](https://github.com/vitejs/vite-plugin-svgr) (`*.svg?react`).

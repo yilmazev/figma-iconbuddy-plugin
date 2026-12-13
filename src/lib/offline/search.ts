@@ -1,13 +1,12 @@
 import type { IconHit, SearchResult } from "../../types/icon"
+import { compileSearchQuery, textMatchesSearch } from "../searchText"
 import { getAllStoredIcons, getIconsForCollection } from "./storage"
 
 const PAGE_SIZE = 48
 
 export function matchesIconQuery (hit: IconHit, query: string): boolean {
-  const q = query.trim().toLowerCase()
-  if (!q) return true
-  const hay = `${hit.title} ${hit.slug} ${hit.collection}`.toLowerCase()
-  return hay.includes(q)
+  const hay = `${hit.title} ${hit.slug} ${hit.collection}`
+  return textMatchesSearch(hay, compileSearchQuery(query))
 }
 
 export function paginateIconHits (items: IconHit[], page: number, hitsPerPage: number): SearchResult {

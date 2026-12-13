@@ -8,8 +8,9 @@
   "networkAccess": {
     "allowedDomains": [
       "https://*.algolia.net",
-      "https://files.svgcdn.io"
+      "https://files.svgcdn.io",
+      "https://iconbuddy.com"
     ],
-    "reasoning": "Search icons via Algolia and download SVG assets from Iconbuddy CDN."
+    "reasoning": "Search icons via Algolia, list full libraries from IconBuddy HTML pages, and download SVG assets from the CDN."
   }
 }

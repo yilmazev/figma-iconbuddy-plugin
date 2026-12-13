@@ -51,7 +51,11 @@ export async function downloadCollectionOffline(options: {
   clearCollectionIconCache(collectionId)
 
   onProgress?.({ phase: "listing", current: 0, total: 0 })
-  const hits = await fetchAllCollectionIcons(collectionId)
+  const hits = await fetchAllCollectionIcons(collectionId, {
+    signal,
+    onListingProgress: (loaded, expected) =>
+      onProgress?.({ phase: "listing", current: loaded, total: expected ?? loaded })
+  })
   if (signal?.aborted) throw new DOMException("Aborted", "AbortError")
 
   const total = hits.length

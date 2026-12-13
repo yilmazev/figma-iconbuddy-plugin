@@ -1,4 +1,5 @@
 import type { Collection } from "../types/icon"
+import { compileSearchQuery, scoreSearchMatch, textMatchesSearch } from "./searchText"
 
 export type LibrarySort = "recommended" | "az" | "za"
 export type LibraryBrowseView = "default" | "favorites" | "hidden"
@@ -76,8 +77,8 @@ export function searchLibraries (
     browseView: LibraryBrowseView
   }
 ): Collection[] {
-  const q = query.trim().toLowerCase()
-  if (!q) return []
+  const compiled = compileSearchQuery(query)
+  if (!compiled.raw) return []
 
   const hiddenSet = new Set(options.hiddenKeys)
   const favoriteSet = new Set(options.favoriteKeys)
@@ -92,10 +93,16 @@ export function searchLibraries (
   }
 
   return pool
-    .filter(
-      (c) => c.name.toLowerCase().includes(q) || c.key.toLowerCase().replace(/-/g, " ").includes(q)
-    )
-    .sort((a, b) => a.name.localeCompare(b.name, "en"))
+    .filter((c) => {
+      const hay = `${c.name} ${c.key.replace(/-/g, " ")}`
+      return textMatchesSearch(hay, compiled)
+    })
+    .sort((a, b) => {
+      const sa = scoreSearchMatch(`${a.name} ${a.key}`, compiled)
+      const sb = scoreSearchMatch(`${b.name} ${b.key}`, compiled)
+      if (sb !== sa) return sb - sa
+      return a.name.localeCompare(b.name, "en")
+    })
 }
 
 export function filterIconHits<T extends { collectionId: string }>(

@@ -107,7 +107,7 @@ export default function App() {
   const [hiddenKeys, setHiddenKeys] = useState<string[]>(() => readHiddenLibraries())
   const [browseView, setBrowseView] = useState<LibraryBrowseView>("default")
   const [idbAvailable] = useState(() => isIndexedDbAvailable())
-  const [iconStyleTab, setIconStyleTab] = useState<IconStyleTabKey>("default")
+  const [iconStyleTab, setIconStyleTab] = useState<IconStyleTabKey>("all")
   const iconScrollRef = useRef<HTMLDivElement>(null)
   const lastStyleCollectionRef = useRef<string | null>(null)
 
@@ -255,7 +255,7 @@ export default function App() {
     lastStyleCollectionRef.current = selectedCollectionId
 
     if (iconStyleTabs.length === 0) {
-      if (collectionChanged) setIconStyleTab("default")
+      if (collectionChanged) setIconStyleTab("all")
       return
     }
 

@@ -3,8 +3,6 @@ type GeometryNode = SceneNode & GeometryMixin
 type IconStyle = {
   fills: Paint[]
   strokes: Paint[]
-  strokeWeight: number
-  strokeAlign: StrokeAlign
 }
 
 function isGeometryNode(node: SceneNode): node is GeometryNode {
@@ -43,9 +41,7 @@ export function extractIconStyle(variant: ComponentNode): IconStyle | null {
     if (paintsHaveVisibleColor(fills)) {
       return {
         fills: clonePaints(fills),
-        strokes: clonePaints(readPaints(node.strokes)),
-        strokeWeight: typeof node.strokeWeight === "number" ? node.strokeWeight : 1,
-        strokeAlign: node.strokeAlign
+        strokes: clonePaints(readPaints(node.strokes))
       }
     }
   }
@@ -54,9 +50,7 @@ export function extractIconStyle(variant: ComponentNode): IconStyle | null {
     if (paintsHaveVisibleColor(strokes)) {
       return {
         fills: [],
-        strokes: clonePaints(strokes),
-        strokeWeight: typeof node.strokeWeight === "number" ? node.strokeWeight : 1,
-        strokeAlign: node.strokeAlign
+        strokes: clonePaints(strokes)
       }
     }
   }
@@ -65,13 +59,28 @@ export function extractIconStyle(variant: ComponentNode): IconStyle | null {
 
 export function applyIconStyle(variant: ComponentNode, style: IconStyle): void {
   for (const node of collectGeometryNodes(variant)) {
-    if (style.fills.length > 0) {
+    const nodeFills = readPaints(node.fills)
+    const nodeStrokes = readPaints(node.strokes)
+
+    if (style.fills.length > 0 && paintsHaveVisibleColor(nodeFills)) {
       node.fills = clonePaints(style.fills)
     }
-    if (style.strokes.length > 0) {
+    if (style.strokes.length > 0 && paintsHaveVisibleColor(nodeStrokes)) {
       node.strokes = clonePaints(style.strokes)
-      node.strokeWeight = style.strokeWeight
-      node.strokeAlign = style.strokeAlign
     }
   }
+}
+
+/** Scale vector stroke weights when the SVG root is resized into the 24×24 slot. */
+export function scaleStrokeWeights(root: SceneNode, factor: number): void {
+  if (factor <= 0 || factor === 1) return
+  const walk = (node: SceneNode) => {
+    if (isGeometryNode(node) && typeof node.strokeWeight === "number") {
+      node.strokeWeight = Math.max(0.25, node.strokeWeight * factor)
+    }
+    if ("children" in node) {
+      for (const child of node.children) walk(child)
+    }
+  }
+  walk(root)
 }

@@ -1,4 +1,4 @@
-import { applyIconStyle, extractIconStyle } from "./iconStyle"
+import { applyIconStyle, extractIconStyle, scaleStrokeWeights } from "./iconStyle"
 import { slugify } from "./slugify"
 
 const ICONS_ROOT_NAME = "Icons"
@@ -140,6 +140,7 @@ function fitNodeInSquare(node: SceneNode, size: number): void {
   const height = node.height
   if (width <= 0 || height <= 0) return
   const scale = Math.min(size / width, size / height)
+  scaleStrokeWeights(node, scale)
   node.resize(width * scale, height * scale)
   node.x = (size - node.width) / 2
   node.y = (size - node.height) / 2
@@ -228,7 +229,7 @@ export async function addIconToLibrary(options: {
   svgContent?: string
 }): Promise<ComponentNode> {
   const { collectionId, slug, title, svgContent } = options
-  const iconName = slugify(title) || slugify(slug) || slug || "icon"
+  const iconName = slugify(slug) || slugify(title) || slug || "icon"
 
   const svg = svgContent ?? await fetchSvg(collectionId, slug)
 

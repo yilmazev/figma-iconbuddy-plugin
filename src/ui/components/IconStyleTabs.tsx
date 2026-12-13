@@ -17,7 +17,7 @@ export default function IconStyleTabs({ tabs, value, onChange }: IconStyleTabsPr
     active?.scrollIntoView({ inline: "nearest", block: "nearest", behavior: "smooth" })
   }, [value, tabs])
 
-  if (tabs.length <= 1) return null
+  if (!tabs.some((tab) => tab.key === "all")) return null
 
   return (
     <div
@@ -39,8 +39,8 @@ export default function IconStyleTabs({ tabs, value, onChange }: IconStyleTabsPr
               aria-selected={active}
               onClick={() => onChange(tab.key)}
               className={`shrink-0 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-medium transition-all ${active
-                  ? "bg-white text-stone-900 shadow-sm shadow-black/20"
-                  : "text-neutral-400 hover:text-neutral-200"
+                ? "bg-white text-stone-900 shadow-sm shadow-black/20"
+                : "text-neutral-400 hover:text-neutral-200"
                 }`}
             >
               {tab.label}

@@ -28,8 +28,8 @@ const STYLE_SUFFIXES = [
 
 export type IconStyleKey = (typeof STYLE_SUFFIXES)[number] | "default"
 
-/** UI tab id: known style or bucket for uncategorized slugs. */
-export type IconStyleTabKey = IconStyleKey | "other"
+/** UI tab id: known style, aggregate, or uncategorized slugs. */
+export type IconStyleTabKey = IconStyleKey | "all" | "other"
 
 const STYLE_ORDER: IconStyleKey[] = [
   "default",
@@ -146,6 +146,7 @@ export function iconMatchesStyleTab(
   tabKey: IconStyleTabKey,
   context?: IconStyleContext
 ): boolean {
+  if (tabKey === "all") return true
   if (tabKey === "other") {
     return getIconStyleKey(slug, context) === "default"
   }
@@ -213,6 +214,11 @@ function promoteDefaultToOtherTab(tabs: IconStyleTab[]): IconStyleTab[] {
   return [...rest, { key: "other", label: "Other", count: defaultTab.count }]
 }
 
+function prependAllStyleTab(tabs: IconStyleTab[], totalIcons: number): IconStyleTab[] {
+  if (tabs.length <= 1) return tabs
+  return [{ key: "all", label: "All", count: totalIcons }, ...tabs]
+}
+
 export function buildIconStyleTabs(slugs: string[]): IconStyleTab[] {
   const context = createIconStyleContext(slugs)
   const counts = new Map<IconStyleKey, number>()
@@ -229,15 +235,17 @@ export function buildIconStyleTabs(slugs: string[]): IconStyleTab[] {
     count: counts.get(key) ?? 0,
   }))
 
-  return promoteDefaultToOtherTab(mergeIconStyleTabsByLabel(tabs))
+  const styleTabs = promoteDefaultToOtherTab(mergeIconStyleTabsByLabel(tabs))
+  return prependAllStyleTab(styleTabs, slugs.length)
 }
 
 export function shouldShowIconStyleTabs(tabs: IconStyleTab[]): boolean {
-  return tabs.length > 1
+  return tabs.some((tab) => tab.key === "all")
 }
 
 export function pickDefaultStyleTab(tabs: IconStyleTab[]): IconStyleTabKey {
-  if (tabs.length === 0) return "default"
+  if (tabs.some((tab) => tab.key === "all")) return "all"
+  if (tabs.length === 0) return "all"
   const primary = tabs.filter((tab) => tab.key !== "other")
   const pool = primary.length > 0 ? primary : tabs
   return pool.reduce((best, tab) => (tab.count > best.count ? tab : best), pool[0]).key
